@@ -1,69 +1,115 @@
 # Architecture
 
 ```
-terminal ─ beacon run ─ PTY/pipes ─ your command ──┐
-Claude Code / Codex ─ hook ─ beacon hook ──────────┼─> store (files) ─ FSEvents ─> menu-bar app
-app ─ starts `beacon run --headless` (detached) ───┘
+terminal ─ tug <command> ─ PTY/pipes ─ your command ──┐
+Claude Code / Codex ─ hook ─ tug hook ────────────────┼─> store (files) ─ FSEvents ─> menu-bar app
+any other tool ─ tug signal ──────────────────────────┘                                  │
+browser / Stream Deck ─ HTTP + SSE (loopback; LAN only if chosen) ─ DeckServer ──────────┘
 ```
 
-There is no daemon and no network service. The CLI records without the app running; the app is a reader
-that can also acknowledge, stop and start.
+There is no daemon and no cloud service. The CLI records without the app running. The app reads the store, can
+acknowledge, stop and start, and, when switched on, serves the deck.
 
 | Part | Where | Role |
 |---|---|---|
-| `CBeaconPTY` | C | `openpty`/`fork`/`exec`, process table and environment via `sysctl` |
-| `BeaconCore` | Swift library | models, store, supervisor, process tree, output analysis, hooks, installer, redaction, AI request |
-| `beacon` | CLI | `run list show stop saved hooks hook` |
-| `BuildBeacon` | AppKit/SwiftUI, LSUIElement | `Services/` (logic), `UI/` (views only) |
+| `CTugPTY` | C | `openpty`/`fork`/`exec`, process table and environment via `sysctl` |
+| `TugCore` | library | models, store, supervisor, hooks, installer, git capture, history, catch-up, signals, answers, links, return to work, redaction, AI request |
+| `TugDeck` | library | HTTP parsing, `DeckServer`, deck state and actions (no UI, so it is testable) |
+| `tug` | CLI | `run list show why away next stop saved signal hooks hook` |
+| `Sleevetug` | AppKit/SwiftUI, LSUIElement | `Services/` (logic), `UI/` (views only), `Resources/deck` (web page) |
+| `integrations/streamdeck` | Node, no packages | Stream Deck plugin, a client of the loopback API |
 
 ## Store
 
-`~/Library/Application Support/BuildBeacon/` (override with `BUILDBEACON_HOME`):
+`~/Library/Application Support/Sleevetug/` (override with `SLEEVETUG_HOME`):
 
 ```
-runs/<id>/run.json      current record, replaced atomically (temp + rename)
+runs/<id>/run.json      current record, replaced atomically
          events.jsonl   append-only history
          output.log     captured output, capped; the newest part is kept
          stop.json      who asked to stop
-settings.json  hooks-seen.json  installs/  bin/beacon
+answers/<id>.request.json, <id>.decision.json     an approval a hook is waiting on
+app.json                the running app (so hooks only wait when someone can answer)
+deck.json               port and loopback token, while the deck runs
+deck-pairing.json       token for paired devices
+away.json               the last absence
+settings.json  hooks-seen.json  installs/  bin/tug
 ```
 
-Directories are 0700 and files 0600. Every read-modify-write of a record holds a per-run `flock`, so parallel
-hook processes, the supervisor and the app don't overwrite each other. Unreadable records are skipped.
-Retention (default 14 days, 500 runs, 5 MB per log) never removes active runs.
+Directories are 0700 and files 0600. Every read-modify-write of a record holds a per-run `flock`. Unreadable
+records are skipped. Retention (default 14 days, 500 runs, 5 MB per log) never removes active runs, but it does
+limit how far back history and "last passed" can see.
+
+On first use with no `Sleevetug` folder, an existing `BuildBeacon` folder is **copied** (not its `bin/`, temporary
+files or dotfiles). The old one is never changed or deleted. The stored AI key is not carried over.
 
 ## States and honesty rules
 
 | State | Set only when |
 |---|---|
-| running | the process is alive, or a hook said the agent is working |
-| needsInput | a documented hook event asked for approval or an answer. Never from silence |
-| yourTurn | `Stop`, `idle_prompt` or `Interrupt`. Not a claim of success |
-| succeeded / failed | the exit status; or, for agents, `StopFailure` (failed only) |
-| cancelled | stopped from BuildBeacon, Ctrl-C, or the terminal closing |
-| ended | the agent session ended |
-| unknown | the supervisor or agent process is gone and nothing recorded how it finished |
+| running | the process is alive, a hook said the agent is working, or a tool signalled `working` |
+| needsInput | a hook asked for approval or an answer, or a tool signalled `needs`. Never from silence |
+| yourTurn | `Stop`, `idle_prompt`, `Interrupt`, or `turn`. Not a claim of success |
+| succeeded / failed | the exit status; `StopFailure` (failed only); or `done` / `fail` from a tool |
+| cancelled | stopped from Sleevetug, Ctrl-C, or the terminal closing |
+| ended | the agent or tool session ended |
+| unknown | the supervisor or agent process is gone, or a tool has been silent for a day |
 
-No progress is estimated. "Last event" is a real output line or hook event.
+A record made by `tug signal` carries the tool's name and every description says who reported it.
+
+## Run memory
+
+- **Git context** (head, branch, dirty, changed paths ≤200, a hash of the uncommitted content) is read on a
+  background queue after the child has started, with a 3 s limit. It never delays the command; a command shorter
+  than the capture waits at most 0.75 s at the end. It runs the real `git` with hooks and fsmonitor off and takes
+  no locks. The hash is omitted when it cannot be complete (over 2000 entries or 64 MB, submodules, time out).
+- **The same command** means the same directory and command line. Typical time is the median of the last 10
+  successes, only with 3 or more. **Flaky** means one code state (same clean commit, or same uncommitted hash)
+  has both passed and failed. Ignored files, the environment and the network are not part of that state.
+- **Since it last passed** compares the two commits with `git`, lazily and with a time limit, and says why when
+  it cannot (not a repository, never passed, commit gone).
+- **Away** means the screen is locked, the display or Mac asleep, or no input for N minutes (default 5), read
+  from system notifications and the idle timer; no permission is needed. Absences under a minute are ignored.
+
+- **Running it again answers it.** A new run of the same command in the same folder marks the earlier failure as
+  seen. Lists show the latest run of each command, and the catch-up folds repeats into how the last one ended.
+
+## In the notch
+
+The app draws one borderless window over the display's notch, using the notch size macOS reports. It has four
+sizes: the notch itself with a thread along its lower edge, a card, a short list under the pointer, and the panel.
+On a display without a notch it uses the menu bar, or draws a notch if you ask for one in Settings. While the notch
+speaks for a run, no macOS notification is sent for it unless you turn both on.
 
 ## Supervising
 
-- Terminal attached (stdout is a TTY): the child gets its own PTY, so colour, prompts, resizing and Ctrl-C behave
-  as usual. Redirected: pipes, with stdout and stderr kept separate. Off the PTY, stderr is teed through a pipe
-  so errors are recorded, which means stderr is not a TTY there.
+- Terminal attached: the child gets its own PTY, so colour, prompts, resizing and Ctrl-C behave as usual.
+  Redirected: pipes, stdout and stderr kept separate. Off the PTY, stderr is teed, so it is not a TTY there.
 - Exit status passes through, including death by signal. If recording fails, the command still runs.
-- Stop: SIGINT, then SIGTERM, then SIGKILL (3 s apart; `BUILDBEACON_STOP_GRACE`). The tree is followed by parent
-  links, session and process group, and the `BEACON_RUN_ID` environment marker. Each signal is sent only if the
-  PID still has the recorded kernel start time.
-- Only commands BuildBeacon started can be stopped. Agent sessions cannot.
+- Stop: SIGINT, SIGTERM, SIGKILL, 3 s apart (`SLEEVETUG_STOP_GRACE`), following the process tree. Each signal is
+  sent only if the PID still has the recorded start time. Only commands Sleevetug started can be stopped.
+
+## Deck
+
+Off by default. `GET /api/state` returns the state; `GET /api/events` streams it as server-sent events (only on
+real changes, plus a heartbeat every 15 s); clients count the seconds themselves.
+`POST /api/action` takes `{action, id, confirm}`:
+
+| action | id | does |
+|---|---|---|
+| `next`, `catchup` | | brings it up on the Mac |
+| `open`, `seen` | run | |
+| `start` | saved command | only commands marked for the deck |
+| `stop` | run | needs `confirm: true` |
+| `allow`, `deny` | `answerID` | once, only while the hook waits. The web page and the plugin send it after a 0.7 s hold |
+
+Security is in [PERMISSIONS.md](PERMISSIONS.md).
 
 ## Known limits
 
-- A daemon that double-forks and detaches within half a second **and** is an Apple system binary can survive Stop:
-  macOS hides those processes' environment.
-- No "approval granted" hook exists. After you approve, the run shows *Needs you* until the tool finishes.
-- Claude Code runs `PostToolUseFailure`, not a distinct event, when an approved tool fails; that also clears the request.
+- A daemon that double-forks and detaches within half a second **and** is an Apple system binary can survive Stop.
+- No "approval granted" hook exists. After you approve in the terminal, the run shows *Needs you* (and, with
+  answering on, may still offer Allow/Deny) until the tool finishes. A later answer from the app is ignored.
 - A Codex turn that dies (seen: not logged in) sends no hook, so the session shows *Running* until it ends.
-- Error lines are picked by patterns. Unusual formats may be missed; `output.log` has everything captured.
-- Records older builds cannot decode are skipped, not migrated.
+- Error lines are picked by patterns; `output.log` has everything captured.
 - tmux: the app brings the terminal forward but does not select the pane.

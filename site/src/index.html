@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sleevetug: your Mac tells you when a job needs you</title>
+<meta name="description" content="Sleevetug watches your builds, tests and coding agents from the Mac notch. It tells you when one needs you, and what changed when one breaks. Free and open source.">
+<link rel="canonical" href="https://sleevetug.vercel.app/">
+<meta property="og:title" content="Walk away. It’ll tug your sleeve.">
+<meta property="og:description" content="Sleevetug watches your builds, tests and coding agents from the Mac notch, and remembers what changed when one breaks.">
+<meta property="og:image" content="https://sleevetug.vercel.app/img/og.jpg">
+<meta property="og:url" content="https://sleevetug.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fdeff5">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-256.png">
+<link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script>(d=>{let g;try{g=document.createElement('canvas').getContext('webgl2')}catch{}if(g&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('flat'))d.classList.add('live')})(document.documentElement)</script>
+<script type="module" src="/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#try">Skip the tour</a>
+<header class="top">
+  <a class="name" href="/" aria-label="Sleevetug, home"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#mark"/></svg>Sleevetug</a>
+  <nav aria-label="Main"><a href="#try">Try it</a><a href="#works">Works with</a><a href="/docs.html">Docs</a><a href="https://github.com/trishsai/sleevetug">GitHub</a></nav>
+  <a class="pill" href="#download">Download</a>
+</header>
+
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <linearGradient id="flare" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8fb8"/><stop offset=".5" stop-color="#cd6fc7"/><stop offset="1" stop-color="#5a3fd2"/></linearGradient>
+  <linearGradient id="lipink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="112" y2="0"><stop stop-color="#ff9cc2"/><stop offset=".5" stop-color="#cd6fc7"/><stop offset="1" stop-color="#9a7bf5"/></linearGradient>
+  <symbol id="mark" viewBox="0 0 28 28"><path d="M11.2 5.4v11.2c0 4.3 2.3 6.9 6.6 6.4" fill="none" stroke="url(#flare)" stroke-width="5" stroke-linecap="round"/><path d="M4 13.4c2.6-1.5 5.2-1 8.4-1.1 5-.2 8.3-2.8 9.6-9.3" fill="none" stroke="#ff6f9f" stroke-width="4.2" stroke-linecap="round"/></symbol>
+  <symbol id="g-running" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></symbol>
+  <symbol id="g-failed" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11l-11 11" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="g-needsInput" viewBox="0 0 24 24"><path d="M12 5.4 19.6 18.6H4.4Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="g-succeeded" viewBox="0 0 24 24"><path d="M5 12.8l4.6 4.6L19.2 7" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="g-yourTurn" viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</defs></svg>
+
+<main>
+<div class="journey" id="journey">
+  <div class="stage">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="tip" id="tip" aria-hidden="true"></div>
+
+    <section class="beat b0" data-show="-1,.2" aria-label="Sleevetug">
+      <img class="still" src="/img/still/0.webp" width="1440" height="900" loading="lazy" alt="The word tug written in glossy thread. The end of the thread runs into the notch of a pink laptop.">
+      <div class="say"><h1>Walk away.<br>It’ll tug your sleeve.</h1>
+      <p>Sleevetug sits in your Mac’s notch and watches your builds, tests and coding agents. It speaks up when one needs you.</p>
+      <p class="do"><a class="btn" href="#download">Download for Mac</a><a class="more" href="#b1">Look inside</a></p></div>
+    </section>
+
+    <section class="beat b1" data-show="1.24,1.56" aria-labelledby="h1b">
+      <img class="still" src="/img/still/1.webp" width="1440" height="900" loading="lazy" alt="Three app windows on a Mac desktop, each joined to the notch by a thread. The notch reads: atlas-api failed.">
+      <div class="say"><h2 id="h1b">Put <code>tug</code> in front of any command.</h2>
+      <p>It runs exactly as before, in the same terminal. Claude Code and Codex report in by themselves, so a question from an agent reaches the notch too.</p></div>
+    </section>
+
+    <section class="beat b2" data-show="2.2,2.6" aria-labelledby="h2b">
+      <img class="still" src="/img/still/2.webp" width="1440" height="1440" loading="lazy" alt="Sleevetug’s window for a failed test, with the failing line lifted off the page.">
+      <div class="say"><h2 id="h2b">Straight to the line that broke.</h2>
+      <p>The exit code, the failing line and the files it names, taken from what the command printed. One click takes you back to that terminal tab.</p></div>
+    </section>
+
+    <section class="beat b3" data-show="3.03,3.36" aria-labelledby="h3b">
+      <img class="still" src="/img/still/3.webp" width="1440" height="900" loading="lazy" alt="A thread with a red knot labelled broke here. Commits hang from the thread like tags.">
+      <div class="say"><h2 id="h3b">It worked this morning. So what changed?</h2>
+      <p>Every run is kept with its commit. When a test breaks, you get the short list of what changed since it last passed.</p></div>
+    </section>
+
+    <section class="beat b4" data-show="4.17,4.56" aria-labelledby="h4b">
+      <img class="still" src="/img/still/4.webp" width="1440" height="900" loading="lazy" alt="A memory chip opened up. One small square of its grid is lit pink.">
+      <div class="say"><h2 id="h4b">That pink square is the whole app.</h2>
+      <p>About 30 MB of memory in use, half that at rest, on an 8 GB Mac. It’s a native app with no account and no server, and it rests until something happens.</p></div>
+    </section>
+
+    <section class="beat b5" data-show="5.44,5.84" aria-labelledby="h5b">
+      <img class="still" src="/img/still/5.webp" width="1440" height="783" loading="lazy" alt="A fifteen-key deck where every key is a run. A phone, a tablet, a handheld and a macropad stand beside it.">
+      <div class="say"><h2 id="h5b">Give every job a key.</h2>
+      <p>A Stream Deck plugin comes with it. No Stream Deck? Open the same keys on a spare phone, a tablet or a Steam Deck, or map them to any macro pad. <span class="hint">Go on, press one.</span></p></div>
+    </section>
+
+    <section class="beat b6" data-show="6.8,9" aria-labelledby="h6b">
+      <img class="still" src="/img/still/6.webp" width="1440" height="900" loading="lazy" alt="The laptop, closed, with tug written on the lid.">
+      <div class="say"><h2 id="h6b">Go and get lunch.</h2>
+      <p>When you’re back, one card says what finished, what broke and who’s waiting for you.</p>
+      <p class="do"><a class="btn" href="#download">Download for Mac</a></p></div>
+    </section>
+  </div>
+  <nav class="rail" aria-label="Tour">
+    <a href="#b0"><span>Start</span></a><a href="#b1"><span>Any command</span></a><a href="#b2"><span>What broke</span></a><a href="#b3"><span>What changed</span></a><a href="#b4"><span>Memory</span></a><a href="#b5"><span>Keys</span></a><a href="#b6"><span>Lunch</span></a><i></i>
+  </nav>
+  <i class="at" id="b0"></i><i class="at" id="b1"></i><i class="at" id="b2"></i><i class="at" id="b3"></i><i class="at" id="b4"></i><i class="at" id="b5"></i><i class="at" id="b6"></i>
+</div>
+
+<div class="after">
+<section class="try" id="try" data-bg="#fdeff5">
+  <div class="head"><h2>Have a go.</h2><p>Pick a job and look away. This is a simulation in your browser, with the app’s own wording.</p></div>
+  <div class="mac">
+    <div class="mbar" aria-hidden="true"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><time>16:20</time></div>
+    <div class="isle" id="isle"><button class="peek" id="peek" aria-label="Open the notch" aria-expanded="false"></button><i class="cam" aria-hidden="true"></i><svg class="lip" viewBox="0 0 112 10" aria-hidden="true"><path fill="none" stroke="url(#lipink)" stroke-width="3" stroke-linecap="round"/></svg><div class="in"><div id="islein" aria-live="polite"></div></div></div>
+    <div class="term"><div class="tb" aria-hidden="true"><i></i><i></i><i></i><b id="ttitle">atlas-api</b><em id="fast">sped up</em></div><pre id="tout" tabindex="0" aria-label="Simulated terminal"></pre></div>
+    <div class="jobs" role="group" aria-label="Pick a job">
+      <button data-job="test"><code>tug npm test</code><span>will fail</span></button>
+      <button data-job="build"><code>tug npm run build</code><span>will pass</span></button>
+      <button data-job="claude"><code>claude</code><span>will ask</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="tags" id="more" data-bg="#f6efff">
+  <div class="head"><h2>Small things, all day long.</h2><p>Each of these works. Try them.</p></div>
+  <div class="line"><img class="cord" src="/img/cord-0.webp" width="2880" height="420" alt="" loading="lazy">
+    <article class="tag t-usual"><h3>It knows how long is normal.</h3>
+      <div class="demo usual"><svg viewBox="0 0 280 96" aria-hidden="true"><g id="ubars"></g><line id="uline" x1="0" x2="280" y1="42" y2="42"/></svg><output id="uout">41s, usually 1m 05s</output><input id="urange" type="range" min="4" max="120" value="41" aria-label="How long this run has taken, in seconds"></div></article>
+    <article class="tag t-flaky"><h3>Flaky, or really broken?</h3>
+      <div class="demo flaky"><p class="commit"><code>3e5636a</code> npm test</p><div class="dots" id="fdots"></div><p id="fsay" aria-live="polite">Run it again and see.</p><button class="soft" id="frun">Run it again</button></div></article>
+    <article class="tag t-quiet"><h3>Quiet when you are.</h3>
+      <div class="demo quiet" id="quiet"><div class="sky" aria-hidden="true"><i class="sun"></i><i class="hill"></i></div><output id="qout">14:00, tugs come through</output><input id="qrange" type="range" min="0" max="47" value="28" aria-label="Time of day"></div></article>
+  </div>
+  <div class="line two"><img class="cord" src="/img/cord-1.webp" width="2880" height="420" alt="" loading="lazy">
+    <article class="tag t-hold"><h3>Hold to answer, so a stray tap can’t.</h3>
+      <div class="demo hold"><p class="q">Edit <code>totals.csv</code>?</p><button class="holdb" id="hold"><i></i><span>Hold to allow</span></button><p id="hsay" aria-live="polite">ledger, Claude Code</p></div></article>
+    <article class="tag t-signal"><h3>Anything can tug.</h3>
+      <div class="demo signal"><pre id="sline">tug signal done --tool "Backup"</pre><div class="picks"><button class="soft" data-sig="done|Backup|Backup finished">Backup</button><button class="soft" data-sig="needs|Printer|Printer wants paper">Printer</button><button class="soft" data-sig="fail|Render|Render stopped at frame 212">Render</button></div><div class="mini" id="smini" aria-live="polite"><svg><use href="#g-succeeded"/></svg><span>Backup finished</span></div></div></article>
+    <article class="tag t-find"><h3>Find the line in the log.</h3>
+      <div class="demo find"><input id="find" type="search" placeholder="Try “tax”" aria-label="Search this log" autocomplete="off" spellcheck="false"><ol id="flog"></ol></div></article>
+  </div>
+</section>
+
+<section class="works" id="works" data-bg="#fff3ec">
+  <div class="head"><h2>It works with what you already run.</h2><p>Agents with hooks report by themselves. Everything else goes behind <code>tug</code>.</p></div>
+  <div class="desk"><p class="how" id="how" aria-live="polite"><b>Claude Code</b><span>Reports through its own hooks: working, asking, your turn, done.</span></p>
+  <div class="dock" id="dock" role="group" aria-label="Tools and apps"></div></div>
+</section>
+
+<section class="honest" data-bg="#fbf6f7">
+  <h2>It only tells you what it knows.</h2>
+  <dl>
+    <div><dt>No made-up progress</dt><dd>You see how long a job has run and how long it usually takes. Never a percentage it can’t back up.</dd></div>
+    <div><dt>No guessing who’s waiting</dt><dd>A quiet terminal isn’t a question. “Needs you” only appears when the tool says so itself.</dd></div>
+    <div><dt>Nothing leaves your Mac</dt><dd>Runs and logs are files in your own Library folder. Ask an AI to explain a log and you’ll see the exact text before it’s sent.</dd></div>
+    <div><dt>If you have a notch app already</dt><dd>Most show whether an agent is busy. This one also remembers: what changed, whether it’s flaky, what you missed.</dd></div>
+  </dl>
+</section>
+
+<section class="get" id="download" data-bg="#fbe4ef">
+  <div class="hang"><img src="/img/icon-512.webp" width="512" height="512" loading="lazy" alt="Sleevetug’s app icon: a glossy pink and violet t made of thread"></div>
+  <h2>Get Sleevetug</h2>
+  <p class="sub">Free and open source. Alpha 2, for macOS 14 or later, Apple silicon and Intel.</p>
+  <p class="do"><a class="btn big" id="dl" href="https://github.com/trishsai/sleevetug/releases/download/v0.2.0-alpha.2/Sleevetug.zip">Download Sleevetug.zip</a></p>
+  <ol class="steps"><li>Unzip it and move Sleevetug to Applications.</li><li>Open it once. Apple hasn’t notarised this alpha, so macOS will stop it. Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>In the welcome window, press Install tug command. From then on, type <code>tug</code> before any command.</li></ol>
+  <p class="fine"><a href="/docs.html">Read the docs</a><a href="https://github.com/trishsai/sleevetug">Source on GitHub</a><a href="https://github.com/trishsai/sleevetug/releases">Checksums and releases</a></p>
+</section>
+</div>
+</main>
+
+<footer>
+  <p>Sleevetug is made by the person behind <a href="https://swaypad.vercel.app">Swaypad</a>, <a href="https://clearstage-mac.vercel.app">Clearstage</a>, <a href="https://metricroot.vercel.app">Metricroot</a>, <a href="https://yare-points.vercel.app">Yare</a>, <a href="https://curlew-gray.vercel.app">Curlew</a>, <a href="https://kineframe.vercel.app">Kineframe</a> and <a href="https://lamphouse-dun.vercel.app">Lamphouse</a>.</p>
+  <p>MIT licence. Not affiliated with Apple, Anthropic, OpenAI, xAI, Meta, Elgato or Valve. Their names belong to them.</p>
+  <p class="egg">Psst: type <kbd>t</kbd><kbd>u</kbd><kbd>g</kbd></p>
+</footer>
+</body>
+</html>

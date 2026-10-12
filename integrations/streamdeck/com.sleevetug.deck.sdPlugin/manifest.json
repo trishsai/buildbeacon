@@ -1,0 +1,125 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Sleevetug",
+  "Version": "0.2.0.0",
+  "Author": "Sleevetug",
+  "Description": "See what needs you on your Mac, start saved commands and answer agent approvals from your Stream Deck. Needs the Sleevetug app with its deck switched on.",
+  "UUID": "com.sleevetug.deck",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "14"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "CodePath": "bin/plugin.js",
+  "Icon": "imgs/plugin",
+  "Category": "Sleevetug",
+  "CategoryIcon": "imgs/category",
+  "Actions": [
+    {
+      "UUID": "com.sleevetug.deck.next",
+      "Name": "Next",
+      "Tooltip": "Shows what needs you. Press to go there.",
+      "Icon": "imgs/next",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false
+    },
+    {
+      "UUID": "com.sleevetug.deck.run",
+      "Name": "Run slot",
+      "Tooltip": "One of your runs, most urgent first. Press to open it on your Mac.",
+      "Icon": "imgs/run",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "ui/key.html"
+    },
+    {
+      "UUID": "com.sleevetug.deck.saved",
+      "Name": "Saved command",
+      "Tooltip": "Starts a saved command marked for the deck and shows its last result.",
+      "Icon": "imgs/saved",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "ui/key.html"
+    },
+    {
+      "UUID": "com.sleevetug.deck.allow",
+      "Name": "Allow once",
+      "Tooltip": "Allows the approval an agent is waiting on. Once, never always.",
+      "Icon": "imgs/allow",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false
+    },
+    {
+      "UUID": "com.sleevetug.deck.deny",
+      "Name": "Deny",
+      "Tooltip": "Denies the approval an agent is waiting on.",
+      "Icon": "imgs/deny",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false
+    },
+    {
+      "UUID": "com.sleevetug.deck.catchup",
+      "Name": "Catch me up",
+      "Tooltip": "What happened while you were away.",
+      "Icon": "imgs/catchup",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false
+    }
+  ]
+}

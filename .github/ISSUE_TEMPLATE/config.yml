@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security problem privately
-    url: https://github.com/trishsai/buildbeacon/security/advisories/new
+    url: https://github.com/trishsai/sleevetug/security/advisories/new
     about: Use this for anything involving secrets, permissions or process handling.

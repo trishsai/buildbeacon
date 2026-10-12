@@ -2,19 +2,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "BuildBeacon",
+    name: "Sleevetug",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "BeaconCore", targets: ["BeaconCore"]),
-        .executable(name: "beacon", targets: ["beacon"]),
-        .executable(name: "BuildBeacon", targets: ["BuildBeacon"]),
+        .library(name: "TugCore", targets: ["TugCore"]),
+        .executable(name: "tug", targets: ["tug"]),
+        .executable(name: "Sleevetug", targets: ["Sleevetug"]),
     ],
     targets: [
-        .target(name: "CBeaconPTY"),
-        .target(name: "BeaconCore", dependencies: ["CBeaconPTY"]),
-        .executableTarget(name: "beacon", dependencies: ["BeaconCore"]),
-        .executableTarget(name: "BuildBeacon", dependencies: ["BeaconCore"]),
-        .testTarget(name: "BeaconCoreTests", dependencies: ["BeaconCore", "beacon"]),
+        .target(name: "CTugPTY"),
+        .target(name: "TugCore", dependencies: ["CTugPTY"]),
+        .target(name: "TugDeck", dependencies: ["TugCore"]),
+        .executableTarget(name: "tug", dependencies: ["TugCore"]),
+        .executableTarget(name: "Sleevetug", dependencies: ["TugCore", "TugDeck"], resources: [.copy("Resources/deck")]),
+        .testTarget(name: "TugCoreTests", dependencies: ["TugCore", "TugDeck", "tug"]),
     ],
     swiftLanguageModes: [.v5]
 )

@@ -1,59 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-<title id="t">How BuildBeacon works</title>
-<desc id="d">Commands started with beacon run, and Claude Code or Codex hooks, write run records to local files. The menu bar app watches those files and shows them. The app can stop, rerun and return you to a run.</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" fill="#46535D"/></marker>
-<marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" fill="#1F6DEB"/></marker></defs>
-<rect width="1200" height="560" rx="18" fill="#E4EAEE"/>
-<g fill="none" stroke="#B7C4CC" stroke-width="1"><path d="M60 78h1080"/></g>
-<g font-size="13" font-weight="700" letter-spacing="1.4" fill="#46535D"><text x="60" y="64">START</text><text x="420" y="64">RECORD</text><text x="800" y="64">READ AND ACT</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="t d" font-family="ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+<title id="t">How Sleevetug works</title>
+<desc id="d">Commands run with tug, hooks from Claude Code and Codex, and tug signal from any other tool all write run records to plain files on your Mac. The app reads those files and shows them in the notch, in the panel and on decks. From there you can go back to a run, stop it or answer it.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fdf4f8"/><stop offset="1" stop-color="#fbdfeb"/></linearGradient>
+<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="360" y1="0" x2="500" y2="0"><stop stop-color="#ff8fb8"/><stop offset="1" stop-color="#cd6fc7"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="740" y1="0" x2="860" y2="0"><stop stop-color="#cd6fc7"/><stop offset="1" stop-color="#5a3fd2"/></linearGradient>
+</defs>
+<rect width="1200" height="520" rx="36" fill="url(#bg)"/>
 
-<!-- inputs -->
-<g><rect x="60" y="110" width="270" height="118" rx="12" fill="#1C2329"/>
-<text x="84" y="146" font-size="17" font-weight="700" fill="#EEF3F6">Your terminal</text>
-<text x="84" y="176" font-size="15" font-family="Menlo, Consolas, monospace" fill="#8FC0FF">beacon run -- npm test</text>
-<text x="84" y="204" font-size="14" fill="#B4C1CA">Any command, any shell</text></g>
-<g><rect x="60" y="270" width="270" height="118" rx="12" fill="#1C2329"/>
-<text x="84" y="306" font-size="17" font-weight="700" fill="#EEF3F6">Claude Code and Codex</text>
-<text x="84" y="336" font-size="15" font-family="Menlo, Consolas, monospace" fill="#F2B33D">beacon hook claude</text>
-<text x="84" y="364" font-size="14" fill="#B4C1CA">Their own documented hooks</text></g>
-<g><rect x="60" y="430" width="270" height="86" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
-<text x="84" y="464" font-size="17" font-weight="700" fill="#171C21">Run from the app</text>
-<text x="84" y="490" font-size="14" fill="#46535D">Starts a detached beacon run</text></g>
-
-<!-- cli -->
-<g><rect x="420" y="150" width="270" height="180" rx="12" fill="#F6F8F9" stroke="#171C21" stroke-width="1.5"/>
-<text x="444" y="186" font-size="17" font-weight="700" fill="#171C21">beacon</text>
-<g font-size="14" fill="#46535D"><text x="444" y="216">Runs it on a PTY, or pipes</text><text x="444" y="240">Passes colour, prompts, Ctrl-C and</text><text x="444" y="260">the exit code straight through</text><text x="444" y="288">Picks error lines and file references</text><text x="444" y="312">Stops the whole process tree</text></g></g>
-
-<!-- store -->
-<g><rect x="420" y="372" width="270" height="144" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
-<text x="444" y="406" font-size="17" font-weight="700" fill="#171C21">Run records</text>
-<g font-size="14" fill="#46535D"><text x="444" y="432">Plain files, readable only by you</text><text x="444" y="458" font-family="Menlo, Consolas, monospace" font-size="13">run.json  events.jsonl</text><text x="444" y="480" font-family="Menlo, Consolas, monospace" font-size="13">output.log</text></g>
-<circle cx="672" cy="394" r="6" fill="#1F6DEB"/></g>
-
-<!-- app -->
-<g><rect x="800" y="110" width="340" height="278" rx="12" fill="#1C2329"/>
-<text x="826" y="146" font-size="17" font-weight="700" fill="#EEF3F6">BuildBeacon.app</text>
-<text x="826" y="170" font-size="14" fill="#B4C1CA">Watches the files. No server, no daemon.</text>
-<g font-size="15" fill="#EEF3F6"><circle cx="832" cy="204" r="5" fill="#1F6DEB"/><text x="850" y="209">Menu bar, and notch indicator</text>
-<path d="M826 238l6-11 6 11z" fill="#F2B33D"/><text x="850" y="237">Panel: attention first, by project</text>
-<rect x="827" y="258" width="10" height="10" rx="2" fill="#F28076"/><text x="850" y="267">Record: error, command, timeline</text>
-<path d="M827 296l3 3 6-7" stroke="#B4C1CA" stroke-width="2" fill="none"/><text x="850" y="297">Log search, history, retention</text>
-<circle cx="832" cy="330" r="5" stroke="#B4C1CA" stroke-width="2" fill="none"/><text x="850" y="335">Notifications, quiet hours</text></g></g>
-<g><rect x="800" y="430" width="340" height="86" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
-<text x="826" y="464" font-size="17" font-weight="700" fill="#171C21">Back to the work</text>
-<text x="826" y="490" font-size="14" fill="#46535D">Terminal or iTerm2 tab, file and line, resume</text></g>
-
-<!-- arrows -->
-<g fill="none" stroke="#46535D" stroke-width="2" marker-end="url(#a)">
-<path d="M330 169H410"/>
-<path d="M330 329C372 329 372 252 410 252"/>
-<path d="M330 473H386V310H410" stroke-dasharray="6 5"/>
-<path d="M555 330v32"/>
-<path d="M970 388v32"/>
+<g fill="none" stroke-width="9" stroke-linecap="round">
+<path d="M352 112C430 112 420 240 500 240" stroke="url(#a)"/>
+<path d="M352 260.1C410 260 440 260 500 260.1" stroke="url(#a)"/>
+<path d="M352 408C430 408 420 280 500 280" stroke="url(#a)"/>
+<path d="M740 260C800 260 800 150 860 150" stroke="url(#b)"/>
 </g>
-<path d="M690 444H730V300c0-8 8-14 16-14H790" fill="none" stroke="#1F6DEB" stroke-width="2.5" marker-end="url(#b)"/>
-<text x="700" y="436" font-size="13" fill="#1F6DEB" font-weight="700">watches</text>
-<text x="982" y="411" font-size="13" fill="#46535D">acts on a run</text>
-<text x="60" y="545" font-size="13" fill="#46535D">Optional, only when you ask: the app sends a redacted log excerpt to an AI provider you configure, and labels the answer as an interpretation.</text>
+
+<g fill="#fff">
+<rect x="48" y="52" width="304" height="120" rx="24"/>
+<rect x="48" y="200" width="304" height="120" rx="24"/>
+<rect x="48" y="348" width="304" height="120" rx="24"/>
+<rect x="500" y="150" width="240" height="220" rx="28"/>
+</g>
+<rect x="860" y="52" width="292" height="212" rx="28" fill="#05030a"/>
+<rect x="860" y="292" width="292" height="176" rx="28" fill="#fff"/>
+
+<g font-size="21" font-weight="700" fill="#1a1140">
+<text x="74" y="94">Your terminal</text>
+<text x="74" y="242">Claude Code, Codex</text>
+<text x="74" y="390">Any script or tool</text>
+<text x="526" y="194">Run records</text>
+<text x="886" y="334">From there</text>
+</g>
+<text x="886" y="96" font-size="21" font-weight="700" fill="#fff">Sleevetug</text>
+
+<g font-size="17" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7846d2" font-weight="600">
+<text x="74" y="126">tug npm test</text>
+<text x="74" y="274">tug hook</text>
+<text x="74" y="422">tug signal done</text>
+<text x="526" y="262">run.json</text>
+<text x="526" y="290">events.jsonl</text>
+<text x="526" y="318">output.log</text>
+</g>
+
+<g font-size="16" fill="#584a80">
+<text x="74" y="152">Any command, any shell</text>
+<text x="74" y="300">Through their own hooks</text>
+<text x="74" y="448">One line from anywhere</text>
+<text x="526" y="224">Plain files, yours only</text>
+<text x="526" y="346">App open or closed</text>
+<text x="886" y="366">Back to the exact terminal tab</text>
+<text x="886" y="394">Stop it, with everything it started</text>
+<text x="886" y="422">Allow once or deny</text>
+<text x="886" y="450">See what changed since it passed</text>
+</g>
+<g font-size="16" fill="#d8cdf0">
+<text x="886" y="128">The notch, when a run needs you</text>
+<text x="886" y="156">The panel, for all of them</text>
+<text x="886" y="184">Stream Deck, over this Mac only</text>
+<text x="886" y="212">Phones and tablets, if you allow it</text>
+</g>
+<path d="M886 238h240" stroke="#ff9cc2" stroke-width="4" stroke-linecap="round"/>
+<path d="M1006 264v28" stroke="#5a3fd2" stroke-width="9" stroke-linecap="round"/>
 </svg>

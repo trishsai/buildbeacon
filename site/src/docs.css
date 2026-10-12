@@ -1,0 +1,59 @@
+/* Docs and the lost page. Loaded after style.css, which holds the tokens, type and buttons. */
+.top.plain { position: absolute; }
+.lost { overflow-x: clip; }
+.lost main { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; gap: 20px; padding: 0 var(--edge) 48px; }
+.lost main > p { color: var(--soft); max-width: 30em; text-wrap: balance; }
+.lost .do { justify-content: center; margin-top: 8px; }
+.fourofour { justify-self: center; width: 100vw; max-width: none; height: auto; }
+@media (min-aspect-ratio: 16 / 10) { .fourofour { margin: 20px 0 -5.5vw; } }
+
+.docs { --bg: var(--paper); }
+.docs main { display: grid; grid-template-columns: 220px minmax(0, 720px); gap: clamp(40px, 7vw, 120px); padding: 128px var(--edge) var(--s6); align-items: start; }
+.docs h1 { font-size: clamp(40px, 5vw, 72px); margin-bottom: 18px; }
+.docs article > p:first-of-type { font-size: 1.16em; }
+.docs section { padding-top: 72px; scroll-margin-top: 8px; }
+.docs h2 { font-size: clamp(28px, 2.6vw, 38px); margin-bottom: 18px; }
+.docs h3 { margin: 34px 0 10px; }
+.docs p, .docs li, .docs dd { color: var(--soft); max-width: 38em; }
+.docs p + p, .docs ul + p, .docs ol + p, .docs dl + p, .docs figure + p, .docs .run + p { margin-top: 16px; }
+.docs b, .docs dt { color: var(--ink); font-weight: 640; }
+.docs article a { color: var(--ink); text-decoration-color: #7846d280; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.docs ul, .docs ol { padding-left: 1.2em; display: grid; gap: 8px; margin: 14px 0; }
+.docs li::marker { color: var(--orchid); font-weight: 640; }
+.docs code { font-size: .9em; padding: 2px 7px; border-radius: 8px; background: #7846d214; color: var(--ink); overflow-wrap: anywhere; }
+.docs kbd { font: 560 .84em/1 "Sleeve Sans", "Sleeve Fallback", sans-serif; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px #7846d233, 0 2px 0 #7846d233; }
+
+/* A command: press anywhere on it to copy. */
+.run { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; width: 100%; margin: 12px 0; padding: 14px 14px 14px 20px; border: 0; border-radius: 18px; background: var(--ink); color: #fff; text-align: left; }
+.docs .run code { padding: 0; background: none; color: #fff; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.run span { font-size: 14px; font-weight: 560; padding: 7px 12px; border-radius: 99px; background: #ffffff1f; min-width: 76px; text-align: center; transition: background-color .15s; }
+.run.copied span { background: var(--pink); color: var(--ink); }
+.run + .run { margin-top: 8px; }
+@media (hover: hover) and (pointer: fine) { .run:hover span { background: #ffffff38; } .run.copied:hover span { background: var(--pink); } }
+
+.docs figure { margin: 24px 0; }
+.docs figure img { display: block; width: 100%; height: auto; border-radius: 24px; background: #fbe4ef; }
+.docs figcaption { font-size: 16px; color: var(--soft); margin-top: 10px; }
+.docs dl { display: grid; gap: 0; margin: 16px 0; }
+.docs dl > div { display: grid; grid-template-columns: 11em 1fr; gap: 20px; padding: 13px 0; border-top: 1px solid #7846d224; }
+.docs dl > div:last-child { border-bottom: 1px solid #7846d224; }
+.docs dt { display: flex; align-items: flex-start; gap: 10px; }
+.docs dt svg { flex: none; width: 20px; height: 20px; margin-top: 3px; }
+.docs .s-needsInput svg { color: #e07a17; } .docs .s-failed svg { color: var(--coral); } .docs .s-running svg { color: var(--violet); } .docs .s-yourTurn svg { color: #b64fae; } .docs .s-succeeded svg { color: var(--indigo); }
+
+/* The contents hang on a thread, with a bead at the part you're reading. */
+.toc { position: sticky; top: 40px; }
+.toc ol { list-style: none; padding: 0; margin: 0; gap: 0; position: relative; }
+.toc ol::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: linear-gradient(#ffb3cd, #cd6fc7 45%, #6a48dc); opacity: .45; }
+.toc ol::after { content: ""; position: absolute; left: 0; top: 0; width: 13px; height: 24px; border-radius: 13px; background: linear-gradient(100deg, #ff9cc2, #cd6fc7 50%, #6a48dc); box-shadow: inset 2px 2px 2px #ffffff80; transform: translateY(var(--bead, 7px)); transition: transform .5s var(--spring); }
+.toc a { display: block; padding: 7px 0 7px 28px; font-size: 16px; line-height: 24px; text-decoration: none; color: var(--soft); }
+.toc a[aria-current] { color: var(--ink); font-weight: 640; }
+@media (hover: hover) and (pointer: fine) { .toc a:hover { color: var(--ink); } }
+@media (max-width: 860px) {
+  .docs main { grid-template-columns: minmax(0, 1fr); padding-top: 104px; gap: 28px; }
+  .toc { position: static; order: 2; }
+  .docs dl > div { grid-template-columns: 1fr; gap: 4px; }
+  .docs section { padding-top: 56px; }
+  .run { grid-template-columns: 1fr; gap: 10px; } .run span { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .toc ol::after { transition: none; } }

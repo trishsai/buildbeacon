@@ -1,0 +1,4 @@
+module CBeaconPTY {
+    header "CBeaconPTY.h"
+    export *
+}

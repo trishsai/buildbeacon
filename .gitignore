@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+._*
+
+# SwiftPM and Xcode
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+
+# Build output. The release zip is attached to a GitHub Release, not committed.
+dist/
+
+# Vercel
+.vercel/
+
+# Demo output
+demo/**/hourly.csv
+demo/**/node_modules/
+
+# Local environment files. BuildBeacon reads none, but keep them out regardless.
+.env
+.env.*
+!.env.example
+
+# Local copies of release files; downloads come from GitHub Releases
+site/downloads/

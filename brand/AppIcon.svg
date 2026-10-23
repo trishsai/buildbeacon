@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343E47"/><stop offset="1" stop-color="#14191E"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFCFD"/><stop offset="1" stop-color="#C9D4DB"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#2D7FF9" stop-opacity=".55"/><stop offset="1" stop-color="#2D7FF9" stop-opacity="0"/></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5BA0FF"/><stop offset="1" stop-color="#1F6DEB"/></linearGradient></defs>
+<path d="M512 100C300 100 200 100 150 150S100 300 100 512s0 312 50 362 150 50 362 50 312 0 362-50 50-150 50-362 0-312-50-362-150-50-362-50z" fill="url(#g)"/>
+<circle cx="636" cy="396" r="250" fill="url(#h)"/>
+<g transform="translate(200 212) scale(25)"><rect x="2.5" y="3" width="4.5" height="18" rx="1.1" fill="url(#m)"/><path d="M9.3 3h1.7a1.1 1.1 0 0 1 1.1 1.1v6.05a1.1 1.1 0 0 1-1.1 1.1H9.3a.8.8 0 0 1-.8-.8V3.8a.8.8 0 0 1 .8-.8z" fill="url(#m)"/><circle cx="17.6" cy="7.125" r="4.125" fill="url(#b)"/><path d="M9.3 12.75h8.3a4.125 4.125 0 0 1 0 8.25H9.3a.8.8 0 0 1-.8-.8v-6.65a.8.8 0 0 1 .8-.8z" fill="url(#m)"/></g></svg>

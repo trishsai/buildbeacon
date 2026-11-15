@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">How BuildBeacon works</title>
+<desc id="d">Commands started with beacon run, and Claude Code or Codex hooks, write run records to local files. The menu bar app watches those files and shows them. The app can stop, rerun and return you to a run.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" fill="#46535D"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" fill="#1F6DEB"/></marker></defs>
+<rect width="1200" height="560" rx="18" fill="#E4EAEE"/>
+<g fill="none" stroke="#B7C4CC" stroke-width="1"><path d="M60 78h1080"/></g>
+<g font-size="13" font-weight="700" letter-spacing="1.4" fill="#46535D"><text x="60" y="64">START</text><text x="420" y="64">RECORD</text><text x="800" y="64">READ AND ACT</text></g>
+
+<!-- inputs -->
+<g><rect x="60" y="110" width="270" height="118" rx="12" fill="#1C2329"/>
+<text x="84" y="146" font-size="17" font-weight="700" fill="#EEF3F6">Your terminal</text>
+<text x="84" y="176" font-size="15" font-family="Menlo, Consolas, monospace" fill="#8FC0FF">beacon run -- npm test</text>
+<text x="84" y="204" font-size="14" fill="#B4C1CA">Any command, any shell</text></g>
+<g><rect x="60" y="270" width="270" height="118" rx="12" fill="#1C2329"/>
+<text x="84" y="306" font-size="17" font-weight="700" fill="#EEF3F6">Claude Code and Codex</text>
+<text x="84" y="336" font-size="15" font-family="Menlo, Consolas, monospace" fill="#F2B33D">beacon hook claude</text>
+<text x="84" y="364" font-size="14" fill="#B4C1CA">Their own documented hooks</text></g>
+<g><rect x="60" y="430" width="270" height="86" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
+<text x="84" y="464" font-size="17" font-weight="700" fill="#171C21">Run from the app</text>
+<text x="84" y="490" font-size="14" fill="#46535D">Starts a detached beacon run</text></g>
+
+<!-- cli -->
+<g><rect x="420" y="150" width="270" height="180" rx="12" fill="#F6F8F9" stroke="#171C21" stroke-width="1.5"/>
+<text x="444" y="186" font-size="17" font-weight="700" fill="#171C21">beacon</text>
+<g font-size="14" fill="#46535D"><text x="444" y="216">Runs it on a PTY, or pipes</text><text x="444" y="240">Passes colour, prompts, Ctrl-C and</text><text x="444" y="260">the exit code straight through</text><text x="444" y="288">Picks error lines and file references</text><text x="444" y="312">Stops the whole process tree</text></g></g>
+
+<!-- store -->
+<g><rect x="420" y="372" width="270" height="144" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
+<text x="444" y="406" font-size="17" font-weight="700" fill="#171C21">Run records</text>
+<g font-size="14" fill="#46535D"><text x="444" y="432">Plain files, readable only by you</text><text x="444" y="458" font-family="Menlo, Consolas, monospace" font-size="13">run.json  events.jsonl</text><text x="444" y="480" font-family="Menlo, Consolas, monospace" font-size="13">output.log</text></g>
+<circle cx="672" cy="394" r="6" fill="#1F6DEB"/></g>
+
+<!-- app -->
+<g><rect x="800" y="110" width="340" height="278" rx="12" fill="#1C2329"/>
+<text x="826" y="146" font-size="17" font-weight="700" fill="#EEF3F6">BuildBeacon.app</text>
+<text x="826" y="170" font-size="14" fill="#B4C1CA">Watches the files. No server, no daemon.</text>
+<g font-size="15" fill="#EEF3F6"><circle cx="832" cy="204" r="5" fill="#1F6DEB"/><text x="850" y="209">Menu bar, and notch indicator</text>
+<path d="M826 238l6-11 6 11z" fill="#F2B33D"/><text x="850" y="237">Panel: attention first, by project</text>
+<rect x="827" y="258" width="10" height="10" rx="2" fill="#F28076"/><text x="850" y="267">Record: error, command, timeline</text>
+<path d="M827 296l3 3 6-7" stroke="#B4C1CA" stroke-width="2" fill="none"/><text x="850" y="297">Log search, history, retention</text>
+<circle cx="832" cy="330" r="5" stroke="#B4C1CA" stroke-width="2" fill="none"/><text x="850" y="335">Notifications, quiet hours</text></g></g>
+<g><rect x="800" y="430" width="340" height="86" rx="12" fill="#F6F8F9" stroke="#B7C4CC"/>
+<text x="826" y="464" font-size="17" font-weight="700" fill="#171C21">Back to the work</text>
+<text x="826" y="490" font-size="14" fill="#46535D">Terminal or iTerm2 tab, file and line, resume</text></g>
+
+<!-- arrows -->
+<g fill="none" stroke="#46535D" stroke-width="2" marker-end="url(#a)">
+<path d="M330 169H410"/>
+<path d="M330 329C372 329 372 252 410 252"/>
+<path d="M330 473H386V310H410" stroke-dasharray="6 5"/>
+<path d="M555 330v32"/>
+<path d="M970 388v32"/>
+</g>
+<path d="M690 444H730V300c0-8 8-14 16-14H790" fill="none" stroke="#1F6DEB" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="700" y="436" font-size="13" fill="#1F6DEB" font-weight="700">watches</text>
+<text x="982" y="411" font-size="13" fill="#46535D">acts on a run</text>
+<text x="60" y="545" font-size="13" fill="#46535D">Optional, only when you ask: the app sends a redacted log excerpt to an AI provider you configure, and labels the answer as an interpretation.</text>
+</svg>

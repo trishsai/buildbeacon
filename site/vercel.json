@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    {
+      "source": "/docs.html",
+      "has": [{ "type": "host", "value": "buildbeacon-app.vercel.app" }],
+      "destination": "https://sleevetug.vercel.app/docs.html",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "buildbeacon-app.vercel.app" }],
+      "destination": "https://sleevetug.vercel.app/",
+      "permanent": true
+    }
+  ]
+}

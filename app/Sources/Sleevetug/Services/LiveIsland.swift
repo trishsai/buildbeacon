@@ -12,14 +12,21 @@ import ActivityKit
     /// macOS ended or removed the activity; lay the app's own surface out again.
     var onChange: () -> Void { get set }
     /// Bring a running activity up to date, or end it when there is nothing to say. Allowed from the background.
-    func sync(_ brief: Brief?)
+    /// `alert` asks macOS to open the island and show it.
+    func sync(_ brief: Brief?, alert: LiveAlert?)
     /// Someone swiped this away. The app must not put its own copy in its place.
     func wasDismissed(_ brief: Brief) -> Bool
+    /// A new request is worth showing even after the last thing was swiped away.
+    func forgetDismissal()
     /// Ask for an activity. macOS allows this only while one of our windows is on screen.
     func start(_ brief: Brief) -> LiveStart
     func end() async
     /// Ends it before returning, for use while the app is quitting.
     func endBeforeQuit()
+}
+
+enum LiveAlert {
+    case sound, silent
 }
 
 enum LiveStart {
@@ -50,6 +57,7 @@ enum LiveIslands {
     private var watch: Task<Void, Never>?
     private var refresh: Timer?
     private var quietUntil = Date.distantPast
+    private var sending: Task<Void, Never>?
     /// What someone swiped away. It stays away until there is something different to say.
     private var dismissed: Brief?
     /// If the app dies, macOS marks the activity stale this long after the last update.
@@ -69,18 +77,21 @@ enum LiveIslands {
         }
     }
 
-    func sync(_ brief: Brief?) {
+    func sync(_ brief: Brief?, alert: LiveAlert?) {
         guard let brief else { drop(); return }
-        if brief != dismissed { dismissed = nil }
-        guard showing, brief != shown else { return }
-        push(brief)
+        if Self.plain(brief) != dismissed || alert != nil { dismissed = nil }
+        guard showing, alert != nil || brief != shown else { return }
+        push(brief, alert: alert)
     }
 
-    func wasDismissed(_ brief: Brief) -> Bool { brief == dismissed }
+    func wasDismissed(_ brief: Brief) -> Bool { Self.plain(brief) == dismissed }
+    func forgetDismissal() { dismissed = nil }
+    /// Without the request, which comes and goes while the thing being said stays the same.
+    private static func plain(_ b: Brief) -> Brief { var b = b; b.ask = nil; return b }
 
     func start(_ brief: Brief) -> LiveStart {
         guard !showing else { return .started }
-        guard Date() >= quietUntil, brief != dismissed else { return .refused }
+        guard Date() >= quietUntil, !wasDismissed(brief) else { return .refused }
         do {
             let a = try Activity.request(attributes: TugAttributes(), content: content(brief), pushType: nil)
             activity = a; shown = brief
@@ -118,11 +129,16 @@ enum LiveIslands {
         let weight: Double = b.state == .needsInput ? 100 : b.state == .failed ? 75 : 50
         return ActivityContent(state: b, staleDate: Date().addingTimeInterval(staleAfter), relevanceScore: weight)
     }
-    private func push(_ b: Brief) {
+    private func push(_ b: Brief, alert: LiveAlert? = nil) {
         guard let activity else { return }
         shown = b
         let c = content(b)
-        Task { await activity.update(c) }
+        // The title and body are for a paired watch; here macOS opens the island instead of showing them.
+        // A sound that isn't there would fall back to the default one, so silence is a file of its own.
+        let call = alert.map { AlertConfiguration(title: "\(b.title)", body: "\(b.detail)", sound: $0 == .sound ? .default : .named("silence.wav")) }
+        let previous = sending
+        // In order: a later update must not be overtaken by an earlier one.
+        sending = Task { await previous?.value; await activity.update(c, alertConfiguration: call) }
     }
     private func drop() {
         dismissed = nil
@@ -138,7 +154,7 @@ enum LiveIslands {
         watch = Task { [weak self] in
             for await s in a.activityStateUpdates where s == .dismissed || s == .ended {
                 guard !Task.isCancelled, let self, self.activity?.id == a.id else { return }
-                if s == .dismissed { self.dismissed = self.shown }
+                if s == .dismissed { self.dismissed = self.shown.map(Self.plain) }
                 self.forget()
                 self.onChange()
                 return

@@ -4,6 +4,26 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0-alpha.4] - 2027-01-02
+
+### Added
+
+- On a Mac with a Dynamic Island, the island opens when an agent is waiting and shows the request with Deny and Allow once. Allow once is disabled for the first second. A request too long to read there gets Review, which opens it in the app.
+
+### Changed
+
+- No card drops under the island for a request the island can present. The card still appears when macOS refuses the Live Activity, and on notched Macs and Macs without a notch.
+- A `sleevetug://` link can now answer a request, but only with the random one-time token the island holds for it.
+
+### Known limits
+
+- Not notarised, so macOS blocks the first launch.
+- The island’s buttons are links, not App Intents: macOS did not deliver App Intent buttons to an app with an ad hoc signature and no team ID.
+- macOS closes the opened island after about three seconds. Rest the pointer on it to keep it open, or click and hold the island to reopen it.
+- In a full-screen app the island’s contents are hidden again once it closes, and no card is shown instead. Move the pointer to the top of the screen.
+- A second request doesn’t open the island while the first is still waiting. It shows as “1 more waiting” and opens after the first is answered.
+- Not tried on a notched Mac, a Mac with neither notch nor island, or macOS older than 27.3.
+
 ## [0.2.0-alpha.3] - 2027-01-02
 
 ### Added
@@ -80,6 +100,7 @@ First usable build, published as the **Alpha 1** release, under the name BuildBe
 - Tested on one Apple silicon Mac running macOS 15. Intel and macOS 14 are built for but untried.
 - Not yet tried: notification banners, launch at login, the Keychain entry, returning to iTerm2 or editors, and Codex's hook trust screen.
 
+[0.2.0-alpha.4]: https://github.com/trishsai/sleevetug/releases/tag/v0.2.0-alpha.4
 [0.2.0-alpha.3]: https://github.com/trishsai/sleevetug/releases/tag/v0.2.0-alpha.3
 [0.2.0-alpha.2]: https://github.com/trishsai/sleevetug/releases/tag/v0.2.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/trishsai/sleevetug/releases/tag/v0.1.0-alpha.1

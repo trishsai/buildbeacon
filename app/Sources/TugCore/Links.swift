@@ -1,9 +1,11 @@
 import Foundation
 
-/// `sleevetug://…` — navigation only. A URL can never start, stop, allow or deny anything.
+/// `sleevetug://…` — navigation. A URL can never start or stop anything, and answers a request only with the
+/// one-time token the island holds for it (`IslandGate`).
 public enum DeepLink: Hashable, Sendable {
     case next, panel, catchup
     case run(String)
+    case answer(token: String, allow: Bool)
 
     public init?(_ url: URL) {
         guard url.scheme?.lowercased() == "sleevetug", let host = url.host?.lowercased() else { return nil }
@@ -13,8 +15,15 @@ public enum DeepLink: Hashable, Sendable {
         case "panel" where parts.isEmpty: self = .panel
         case "catchup" where parts.isEmpty: self = .catchup
         case "run" where parts.count == 1 && TugStore.isValid(parts[0]): self = .run(parts[0])
+        case "island" where parts.count == 2 && UUID(uuidString: parts[0]) != nil && (parts[1] == "allow" || parts[1] == "deny"):
+            self = .answer(token: parts[0], allow: parts[1] == "allow")
         default: return nil
         }
+    }
+
+    /// What the island's buttons open.
+    public static func answerURL(token: String, allow: Bool) -> URL {
+        URL(string: "sleevetug://island/\(token)/\(allow ? "allow" : "deny")")!
     }
 }
 

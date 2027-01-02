@@ -1,7 +1,8 @@
 import Foundation
 
 /// What fits at a glance: the most urgent thing, in words. The Live Activity and the notch both say this.
-/// It carries no request text, prompt or output: it can be read over a shoulder or on a locked screen.
+/// It carries no prompt or output: it can be read over a shoulder or on a locked screen. The one exception is
+/// `ask`, which the app adds for the island's expanded view while an agent waits.
 public struct Brief: Codable, Hashable, Sendable {
     public var state: RunState
     /// Two or three words, for beside the camera.
@@ -14,6 +15,22 @@ public struct Brief: Codable, Hashable, Sendable {
     public var since: Date?
     /// Set when exactly one run is meant.
     public var runID: String?
+    /// What an agent is waiting to be told, for the island to show and answer. `of` never sets it.
+    public var ask: Ask?
+
+    public struct Ask: Codable, Hashable, Sendable {
+        /// Whose request it is; nil when several are waiting and none can be answered here.
+        public var who: String?
+        /// The one-time token Allow once and Deny carry. nil when the request can't be answered there.
+        public var token: String?
+        /// All of what was asked; nil when the island can't show all of it.
+        public var text: String?
+        /// False for a moment after the request appears, so a click already on its way doesn't allow it.
+        public var armed: Bool
+        public init(who: String? = nil, token: String? = nil, text: String? = nil, armed: Bool = false) {
+            (self.who, self.token, self.text, self.armed) = (who, token, text, armed)
+        }
+    }
 
     public init(state: RunState, short: String, title: String, detail: String, also: String? = nil, since: Date? = nil, runID: String? = nil) {
         (self.state, self.short, self.title, self.detail, self.also, self.since, self.runID) = (state, short, title, detail, also, since, runID)

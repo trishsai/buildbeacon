@@ -80,7 +80,9 @@ Global shortcuts (Carbon, no permission) for *next*, *panel* and *catch-up*, uns
 so macro pads and control surfaces can send them. Registration is checked; **a key press firing was not verified**
 (synthetic events do not reach hot keys).
 
-`sleevetug://next`, `panel`, `catchup`, `run/<id>`: navigation only. No link can start, stop, allow or deny.
+`sleevetug://next`, `panel`, `catchup`, `run/<id>`: navigation only. The Dynamic Island's buttons use
+`sleevetug://island/<token>/allow` and `deny`, which do nothing without the one-time token of the request on show.
+No link can start or stop anything.
 `panel` was tried live; the others are covered by parser tests.
 
 ## Return to work

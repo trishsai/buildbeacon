@@ -17,7 +17,8 @@ private final class NotchHost: NSHostingView<NotchSurface> {
 }
 
 /// Owns the window over the notch and decides which of its sizes it should be. Under a Dynamic Island the ambient
-/// state is a Live Activity that macOS draws, and this window only appears for a card, the glance and the panel.
+/// state is a Live Activity that macOS draws, which also opens to ask what a waiting agent wants; this window only
+/// appears for the other cards, the glance and the panel, and for a request when there can be no Live Activity.
 @MainActor final class NotchController: NSObject, NSWindowDelegate {
     let model = NotchModel()
     private let state: AppState, nav: PanelNav
@@ -34,6 +35,13 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     private let island = LiveIslands.make()
     private var asking: DispatchWorkItem?, expiry: DispatchWorkItem?, hiding: DispatchWorkItem?
     private var tries = 0
+    /// Which request the island's buttons answer.
+    private var gate = IslandGate()
+    /// Requests and questions the island has already opened for: each opens it once.
+    private var opened: Set<String> = []
+    private var arming: DispatchWorkItem?
+    /// A run that needs you while the island isn't up yet. It gets a card if there turns out to be none.
+    private var owed: String?
     /// A menu from a card is open: the card stays, though the pointer has left it.
     private var menuOpen = false
     /// A failure or a finished turn leaves the island after this; the menu bar icon keeps showing it.
@@ -76,14 +84,75 @@ private final class NotchHost: NSHostingView<NotchSurface> {
 
     private func syncIsland() {
         expiry?.cancel()
-        guard model.island else { if island?.showing == true { Task { await island?.end() } }; return }
-        island?.sync(state.brief(attentionFor: lingering))
+        guard model.island else { gate.clear(); if island?.showing == true { Task { await island?.end() } }; return }
+        if let island, island.showing {
+            let now = islandSays()
+            island.sync(now.brief, alert: now.alert)
+        } else {
+            gate.clear()
+            island?.sync(state.brief(attentionFor: lingering), alert: nil)
+        }
         // Nothing else may change when an old failure is due to leave, so look again then.
         let due = state.runs.filter { $0.needsAttention && $0.state != .needsInput }.map { $0.stateChangedAt.addingTimeInterval(lingering).timeIntervalSinceNow }.filter { $0 > 0 }.min()
         if let due {
             let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.update() } }
             expiry = w; DispatchQueue.main.asyncAfter(deadline: .now() + due + 1, execute: w)
         }
+    }
+    /// What the island should say now, and whether to open it. While an agent waits it carries the request.
+    private func islandSays() -> (brief: Brief?, alert: LiveAlert?) {
+        guard var brief = state.brief(attentionFor: lingering), brief.state == .needsInput else {
+            gate.clear()
+            return (state.brief(attentionFor: lingering), nil)
+        }
+        let waiting = state.runs.filter { $0.needsAttention && $0.state == .needsInput }.sorted { $0.stateChangedAt < $1.stateChangedAt }
+        let asks = waiting.compactMap { state.answerRequest(for: $0.id) }.sorted { $0.createdAt < $1.createdAt }
+        let before = gate.request
+        var about = waiting.first, key: String?
+        if let id = gate.present(asks.map(\.id)), let ask = asks.first(where: { $0.id == id }), let run = state.run(ask.runID) {
+            about = run; key = id
+            brief.runID = run.id
+            brief.title = "\(state.name(run)) needs you"
+            brief.detail = "\(run.provider?.displayName ?? run.toolName ?? "A run") is waiting for an answer"
+            brief.also = waiting.count > 1 ? "\(waiting.count - 1) more waiting" : nil
+            brief.ask = Brief.Ask(who: state.name(run), token: gate.token, text: IslandText.fits(ask.message) ? ask.message : nil, armed: gate.armed())
+            if id != before { arm() }
+        } else if let run = about {
+            key = "\(run.id)|\(run.stateChangedAt.timeIntervalSince1970)"
+            brief.ask = Brief.Ask(who: brief.runID.map { _ in state.name(run) })
+        }
+        guard let key, let about, !opened.contains(key) else { return (brief, nil) }
+        opened.insert(key)
+        // The same rules as notifications, and not while the panel is already showing it.
+        guard wanted(about), model.mode != .full else { return (brief, nil) }
+        return (brief, state.settings.notifications.sound ? .sound : .silent)
+    }
+    /// Allow once starts working a moment after its request appears.
+    private func arm() {
+        arming?.cancel()
+        let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.syncIsland() } }
+        arming = w; DispatchQueue.main.asyncAfter(deadline: .now() + IslandGate.armDelay + 0.05, execute: w)
+    }
+    /// Allow once or Deny, from the island's own buttons. Anything else arrives with the wrong token.
+    func islandPressed(_ token: String, allow: Bool) {
+        // Read again first: it may have been answered in the terminal a moment ago.
+        state.refresh()
+        if island?.showing == true, let id = gate.request, let ask = state.waitingRequest(id),
+           gate.accepts(token, allow: allow, message: ask.message) == id {
+            state.answer(id, allow: allow, by: "the Dynamic Island")
+        }
+        update()
+    }
+    /// The island can't say it after all, so the card does.
+    private func giveCard() {
+        guard let id = owed, let r = state.run(id), r.needsAttention, model.mode != .full, model.mode != .glance else { owed = nil; return }
+        owed = nil
+        speak(r)
+    }
+    private func speak(_ r: RunRecord) {
+        go(.card(r.id))
+        if state.settings.notifications.sound, !UserDefaults.standard.bool(forKey: UIPrefs.notchBanner), let s = NSSound(named: "Pop") { s.volume = 0.5; s.play() }
+        rest(for: r)
     }
     /// macOS grants a Live Activity only to an app with a window on screen, so this runs once ours is showing.
     private func askIsland(after delay: TimeInterval = 0.35) {
@@ -92,11 +161,14 @@ private final class NotchHost: NSHostingView<NotchSurface> {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.asking = nil
-                guard self.panel?.isVisible == true, let brief = self.state.brief(attentionFor: self.lingering) else { return }
+                guard self.panel?.isVisible == true, let brief = self.state.brief(attentionFor: self.lingering) else { self.giveCard(); return }
                 switch island.start(brief) {
-                case .started: self.tries = 0; if !self.model.mode.open { self.settle() }
-                case .notVisible: self.tries += 1; if self.tries < 4 { self.askIsland(after: 0.5) } else { self.tries = 0 }
-                case .refused: self.tries = 0
+                case .started:
+                    self.tries = 0; self.owed = nil
+                    self.syncIsland()
+                    if !self.model.mode.open { self.settle() }
+                case .notVisible: self.tries += 1; if self.tries < 4 { self.askIsland(after: 0.5) } else { self.tries = 0; self.giveCard() }
+                case .refused: self.tries = 0; self.giveCard()
                 }
             }
         }
@@ -129,6 +201,7 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     private func remove() {
         guard let p = panel else { return }
         stopWatchingClicks(); timer?.cancel(); shrink?.cancel(); asking?.cancel(); asking = nil; expiry?.cancel(); hiding?.cancel()
+        arming?.cancel(); gate.clear(); owed = nil
         if island?.showing == true { Task { await island?.end() } }
         p.orderOut(nil); p.contentView = nil; panel = nil; model.mode = .rest; spoken = nil
     }
@@ -199,9 +272,13 @@ private final class NotchHost: NSHostingView<NotchSurface> {
         said = Set(news.map(key)); spoken = said
         if case .card(let id) = model.mode, let r = state.run(id), !r.needsAttention, r.state != .succeeded { close() } // dealt with elsewhere
         guard model.mode != .full, model.mode != .glance, let r = fresh.filter(wanted).byUrgency.first ?? fresh.first(where: wanted) else { return }
-        go(.card(r.id))
-        if state.settings.notifications.sound, !UserDefaults.standard.bool(forKey: UIPrefs.notchBanner), let s = NSSound(named: "Pop") { s.volume = 0.5; s.play() }
-        rest(for: r)
+        // A waiting agent is the island's to show, where there is one: it opens itself (see `islandSays`).
+        if r.state == .needsInput, model.island, let island {
+            if !island.showing { owed = r.id; island.forgetDismissal() }
+            if case .card = model.mode { close() }
+            return
+        }
+        speak(r)
     }
     /// Whether this display's notch says it, so no banner is needed.
     func speaks(of r: RunRecord) -> Bool { isOn && wanted(r) && !UserDefaults.standard.bool(forKey: UIPrefs.notchBanner) }

@@ -46,6 +46,62 @@ private struct Aside: View {
     }
 }
 
+private func rgb(_ v: UInt32) -> Color { Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255) }
+
+/// The app's dark buttons: blush on ink for the one that allows, a quiet fill for the rest.
+private struct Pill: View {
+    var title: String
+    var prominent = false
+    var enabled = true
+    var body: some View {
+        Text(title).font(.system(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
+            .frame(maxWidth: .infinity).frame(height: 30)
+            .foregroundStyle(prominent ? rgb(0x1E1738) : rgb(0xF8F1FB))
+            .background(Capsule(style: .continuous).fill(prominent ? rgb(0xF8F1FB) : rgb(0x31284F)))
+            .opacity(enabled ? 1 : 0.4)
+            .contentShape(Capsule())
+    }
+}
+
+/// What an agent is asking, and what can be done about it from here.
+///
+/// The buttons are links. Buttons that run an App Intent are only delivered to an app signed with an Apple team,
+/// which this one isn't.
+private struct AskView: View {
+    var brief: Brief
+    var ask: Brief.Ask
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let text = ask.text {
+                // Never truncated: the app only sends a request that fits (IslandText).
+                Text(text).font(.system(size: 13, design: .monospaced)).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).privacySensitive()
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(rgb(0x1E1738)))
+            } else {
+                Text(ask.token != nil ? "Too long to show here. Read it all before you answer." : ask.who == nil ? brief.title : brief.detail)
+                    .font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary).lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            HStack(spacing: 8) {
+                if let token = ask.token {
+                    Link(destination: DeepLink.answerURL(token: token, allow: false)) { Pill(title: "Deny") }
+                }
+                if let token = ask.token, ask.text != nil {
+                    // Not a link until it is armed, so an early click does nothing at all.
+                    if ask.armed {
+                        Link(destination: DeepLink.answerURL(token: token, allow: true)) { Pill(title: "Allow once", prominent: true) }
+                    } else {
+                        Pill(title: "Allow once", prominent: true, enabled: false)
+                    }
+                } else {
+                    Link(destination: brief.url) { Pill(title: ask.token == nil ? "Open" : "Review", prominent: true) }
+                }
+            }
+        }
+    }
+}
+
 private struct Detail: View {
     var brief: Brief
     var stale: Bool
@@ -73,7 +129,8 @@ private struct Banner: View {
     }
 }
 
-/// No buttons: an approval is answered in the app, where the whole request can be read first.
+/// The expanded island answers an approval it can show in full; anything else is opened in the app. The banner
+/// has neither the request nor buttons.
 @available(macOS 27.3, *)
 private struct RunsLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -84,15 +141,30 @@ private struct RunsLiveActivity: Widget {
         } dynamicIsland: { context in
             let b = context.state
             return DynamicIsland {
+                // Out of date means no buttons: whatever is shown may no longer be what is waiting.
+                let ask = context.isStale ? nil : b.ask
                 DynamicIslandExpandedRegion(.leading) {
-                    Symbol(state: b.state, size: 24).padding(.leading, 10)
+                    HStack(spacing: 7) {
+                        Symbol(state: b.state, size: ask == nil ? 24 : 16)
+                        // Beside the camera, so the request and its buttons get the whole of the island below.
+                        if let who = ask?.who { Text(who).font(.system(size: 14, weight: .semibold, design: .rounded)).lineLimit(1) }
+                    }
+                    .padding(.leading, 10)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Aside(brief: b, width: 70).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(stateColor(b.state)).padding(.trailing, 10)
+                    Group {
+                        if ask != nil { Text(b.also ?? b.short).lineLimit(1) }
+                        else { Aside(brief: b, width: 70) }
+                    }
+                    .font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(stateColor(b.state)).padding(.trailing, 10)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     // The island's bottom corners are very round, so the last line needs room from them.
-                    Detail(brief: b, stale: context.isStale).padding(.horizontal, 14).padding(.bottom, 6)
+                    if let ask {
+                        AskView(brief: b, ask: ask).padding(.horizontal, 10).padding(.bottom, 4)
+                    } else {
+                        Detail(brief: b, stale: context.isStale).padding(.horizontal, 14).padding(.bottom, 6)
+                    }
                 }
             } compactLeading: {
                 Symbol(state: b.state, size: 15)

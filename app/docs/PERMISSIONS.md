@@ -34,6 +34,11 @@ Off by default. Switched on, it listens on `127.0.0.1` only. A separate choice a
 Off by default. A decision is tied to one request, used once, and written to a private file only the waiting hook
 reads. See [INTEGRATIONS.md](INTEGRATIONS.md) for what each agent shows while it waits.
 
+From the Dynamic Island the answer arrives as a `sleevetug://island/<token>/…` link, and macOS does not say which
+program opened a link. The app accepts it only with the random token of the request the island is showing, and for
+Allow once only after the first second and only if the whole request was on show. This stops stray and guessed links.
+It is no barrier to software already running as you, which could write a decision file directly.
+
 ## Data on disk
 
 Commands and their output can contain secrets. They stay in the Sleevetug folder (0700/0600), bounded by

@@ -22,7 +22,7 @@ It was called BuildBeacon for one release. [That version is still here](https://
 
 <img src="docs/screenshots/notch.webp" alt="The notch three times: a thread along its bottom edge while a run is going, a card with Allow once and Deny when an agent asks, and the full panel." width="100%">
 
-- **Uses the island or the notch.** At rest it adds nothing. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows there as a Live Activity. On a notched Mac it shows just under the notch. A card opens when a run has something to say. No notch or island? It sits in the menu bar. *The pictures here show the earlier design, from Alpha 2.*
+- **Uses the island or the notch.** At rest it adds nothing. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows there as a Live Activity, and the island itself opens to ask when an agent is waiting. On a notched Mac it shows just under the notch. A card opens when a run has something to say. No notch or island? It sits in the menu bar. *The pictures here show the earlier design, from Alpha 2.*
 - **Remembers what worked.** When a test breaks you get the commits and files that changed since it last passed, whether it’s flaky (the same code has done both), and how long it usually takes.
 - **Catches you up.** Come back to your desk and one card says what finished, what broke and who’s waiting.
 - **Lets you answer.** Allow once or deny an agent’s request from the top of the screen, with the whole request in front of you. Off until you turn it on.
@@ -100,6 +100,14 @@ Alpha 3 was checked on one MacBook Pro with a Dynamic Island, macOS 27.3.1, on 2
 - The panel, a run’s record, and the “…” menus on each.
 
 Not checked for Alpha 3: a notched Mac, macOS older than 27.3, Intel, real Claude Code or Codex, the settings and welcome windows, and everything in the last row above.
+
+Alpha 4 was checked on the same MacBook Pro the same day, with 91 automated tests and a stand-in agent that sends Claude Code’s hook messages:
+
+- A waiting request opening the island, and Allow once and Deny from it reaching the agent. Allow once disabled for the first second.
+- A request too long to show there offering Review, which opened it in the app. A second agent waiting its turn. A request answered in the terminal leaving the island.
+- Made-up answer links doing nothing, and the card appearing when macOS refuses the Live Activity (forced in a test build).
+
+Not checked for Alpha 4: a notched Mac, a Mac with neither notch nor island, macOS older than 27.3, Intel, a locked screen, Focus modes, VoiceOver, real Claude Code or Codex.
 
 At rest it uses about 15 MB of memory and next to no processor time.
 

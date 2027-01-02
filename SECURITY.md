@@ -14,7 +14,7 @@ Only the latest release is supported.
 - **Redaction is best effort.** It is applied to anything sent to an AI provider and to agent prompt labels. Always read the preview before sending.
 - **Network:** none, unless you add an AI provider and ask for an explanation. Only the text you approved is sent. Plain `http` is accepted only for localhost.
 - **The deck** is off until you switch it on, and then listens on this Mac only. Letting phones and tablets in is a separate choice, uses plain HTTP with a private code, and should be kept to networks you trust. See [permissions](app/docs/PERMISSIONS.md).
-- **Answering agents** from the app is off until you switch it on. An answer belongs to one request and works once.
+- **Answering agents** from the app is off until you switch it on. An answer belongs to one request and works once. The Dynamic Island’s buttons are `sleevetug://` links with a random one-time token for the request on show; a link without it does nothing.
 - **Your key** is stored in the macOS Keychain on this device.
 - **Agent configuration:** installing hooks edits Claude Code's or Codex's own settings file, writes a backup beside it, and can be undone. Nothing is changed until you ask.
 - **Permissions:** notifications, Automation for Terminal and iTerm2 (only to select a tab), login item. Never Screen Recording, Accessibility or Full Disk Access.

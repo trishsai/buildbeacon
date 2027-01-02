@@ -264,10 +264,16 @@ final class AppState {
         return (run(runID)?.pendingInputs ?? []).lazy.compactMap { $0.answerID.flatMap { self.store.liveAnswer($0) } }.first
     }
 
+    /// A request by its own ID, only while its run is still asking it: not once it was settled somewhere else.
+    func waitingRequest(_ id: String) -> AnswerRequest? {
+        guard let r = store.liveAnswer(id), store.load(r.runID)?.pendingInputs?.contains(where: { $0.answerID == id }) == true else { return nil }
+        return r
+    }
+
     /// Allow once, or deny. False if the request is no longer waiting.
     @discardableResult
-    func answer(_ requestID: String, allow: Bool) -> Bool {
-        let sent = store.answer(requestID, allow: allow, by: "Sleevetug")
+    func answer(_ requestID: String, allow: Bool, by: String = "Sleevetug") -> Bool {
+        let sent = store.answer(requestID, allow: allow, by: by)
         if !sent { lastError = "That request is no longer waiting." }
         refresh()
         return sent
@@ -281,17 +287,20 @@ final class AppState {
         else { lastReturn = ReturnOutcome(success: true, message: "Nothing needs you") }
     }
 
-    /// `sleevetug://` URLs: navigation only.
+    /// `sleevetug://` URLs: navigation, and the island's answers.
     func open(_ url: URL) {
         guard let link = DeepLink(url) else { return }
         follow(link)
     }
+    /// The island's Allow once or Deny; the notch controller holds the token that has to match.
+    @ObservationIgnored var islandAnswer: ((_ token: String, _ allow: Bool) -> Void)?
 
     private func follow(_ link: DeepLink) {
         switch link {
         case .next: goToNext()
         case .catchup: showLastCatchUp(); openLinkHandler?(link)
         case .panel, .run: openLinkHandler?(link)
+        case .answer(let token, let allow): islandAnswer?(token, allow)
         }
     }
 

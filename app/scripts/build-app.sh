@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="${SLEEVETUG_BUILD_DIR:-$HOME/Library/Caches/SleevetugBuild}"
 DIST="$ROOT/../dist"
 VERSION="$(sed -n 's/.*static let string = "\(.*\)".*/\1/p' "$ROOT/Sources/TugCore/Models.swift")"
-BUILD=4
+BUILD=5
 
 args=(--package-path "$ROOT" --scratch-path "$CACHE/release" -c release)
 if swift build "${args[@]}" --arch arm64 --arch x86_64; then
@@ -22,6 +22,8 @@ rm -rf "$CACHE/stage"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources/deck"
 cp "$BIN/Sleevetug" "$APP/Contents/MacOS/Sleevetug"
 cp "$BIN/tug" "$APP/Contents/Helpers/tug"
+# What the island plays when sounds are off; see LiveIsland.swift.
+cp -X "$ROOT/Resources/silence.wav" "$APP/Contents/Resources/silence.wav"
 # The deck page, straight from source (exFAT `._` sidecars stay behind).
 for f in "$ROOT"/Sources/Sleevetug/Resources/deck/*; do cp -X "$f" "$APP/Contents/Resources/deck/"; done
 

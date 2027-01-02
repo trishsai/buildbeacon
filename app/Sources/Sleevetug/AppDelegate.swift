@@ -54,6 +54,7 @@ final class KeyPanel: NSPanel {
         nav.openWelcome = { [weak self] in self?.showWelcome() }
         state.openRunHandler = { [weak self] id in self?.nav.detailID = id; self?.showPanel() }
         state.openLinkHandler = { [weak self] link in self?.show(link) }
+        state.islandAnswer = { [weak self] token, allow in self?.notch.islandPressed(token, allow: allow) }
         state.start()
         // `kill` should clean up like Quit does.
         signal(SIGTERM) { _ in }

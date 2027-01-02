@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import TugCore
+import TugLive
 
 /// Role-named colours. Blush and ink carry the interface; violet, amber and coral each have one job.
 enum Tone {
@@ -19,11 +20,11 @@ enum Tone {
     static let nsSoft = dyn(0x5E4E86, 0xB7A8D8)
     static let nsRule = dyn(0xEBDAE6, 0x31284F)
     static let nsTrace = dyn(0xB79FCF, 0x73639C)
-    static let nsSignal = dyn(0x7846D2, 0xA98BF5)
-    static let nsRequest = dyn(0xA34A00, 0xFFA64D)
-    static let nsFault = dyn(0xC81E4A, 0xFF7391)
-    static let nsTurn = dyn(0xA0308A, 0xF5A3D0)
-    static let nsDone = dyn(0x382DA8, 0xCFC4FF)
+    static let nsSignal = dyn(0x7846D2, StateColor.dark(.running))
+    static let nsRequest = dyn(0xA34A00, StateColor.dark(.needsInput))
+    static let nsFault = dyn(0xC81E4A, StateColor.dark(.failed))
+    static let nsTurn = dyn(0xA0308A, StateColor.dark(.yourTurn))
+    static let nsDone = dyn(0x382DA8, StateColor.dark(.succeeded))
 
     static let ground = Color(nsColor: nsGround), raised = Color(nsColor: nsRaised), well = Color(nsColor: nsWell)
     static let ink = Color(nsColor: nsInk), soft = Color(nsColor: nsSoft), rule = Color(nsColor: nsRule), trace = Color(nsColor: nsTrace)
@@ -99,6 +100,17 @@ enum Fmt {
     static func clockSeconds(_ d: Date) -> String { d.formatted(date: .omitted, time: .standard) }
     static func path(_ p: String) -> String { (p as NSString).abbreviatingWithTildeInPath }
     static func count(_ n: Int, _ one: String, _ many: String? = nil) -> String { "\(n) \(n == 1 ? one : many ?? one + "s")" }
+}
+
+/// Everything that is not the one thing you would most likely do.
+struct MoreMenu<Items: View>: View {
+    @ViewBuilder var items: Items
+    var body: some View {
+        Menu { items } label: { Image(systemName: "ellipsis") }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().frame(width: 28, height: 28)
+            .background(Circle().fill(Tone.rule.opacity(0.62)))
+            .accessibilityLabel("More actions")
+    }
 }
 
 /// Pressed state without decoration: the control dips, nothing else moves.

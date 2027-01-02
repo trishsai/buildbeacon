@@ -90,7 +90,10 @@ final class KeyPanel: NSPanel {
     func application(_ application: NSApplication, open urls: [URL]) {
         if item == nil { waitingURLs += urls } else { urls.forEach(state.open) }
     }
-    func applicationWillTerminate(_ n: Notification) { state.shutdown() }
+    func applicationWillTerminate(_ n: Notification) {
+        notch?.endLiveActivity() // one left behind would keep saying something nobody is watching
+        state.shutdown()
+    }
 
     private func show(_ link: DeepLink) {
         switch link {

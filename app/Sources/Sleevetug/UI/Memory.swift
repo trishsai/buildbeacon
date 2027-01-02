@@ -1,5 +1,6 @@
 import SwiftUI
 import TugCore
+import TugLive
 
 /// What differs between this failure and the last time the same command passed.
 struct ChangesView: View {
@@ -74,21 +75,35 @@ struct HistoryView: View {
 struct AnswerBox: View {
     var state: AppState
     var ask: AnswerRequest
-    /// In the list there is no other way back to the terminal; the record has its own button.
-    var inList = false
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(ask.message).font(.output).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) {
-                Button("Allow once") { state.answer(ask.id, allow: true) }.buttonStyle(ActionButtonStyle(prominent: true))
-                Button("Deny") { state.answer(ask.id, allow: false) }.buttonStyle(ActionButtonStyle())
-                Spacer(minLength: 0)
-                if inList { Button("Answer in the terminal") { state.returnToWork(ask.runID) }.buttonStyle(ActionButtonStyle()) }
-                else { Text("Or answer in the terminal").font(.small).foregroundStyle(Tone.soft) }
-            }
+            AnswerButtons(state: state, ask: ask)
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Tone.raised))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.request.opacity(0.5), lineWidth: 1))
+    }
+}
+
+/// Deny and Allow once. Allow does nothing for a moment after it appears, because a card can arrive under a
+/// pointer that was about to click something else. Neither has a key: answering takes a deliberate click.
+struct AnswerButtons: View {
+    var state: AppState
+    var ask: AnswerRequest
+    var large = false
+    var done: () -> Void = {}
+    @State private var armed = false
+    var body: some View {
+        HStack(spacing: 8) {
+            Spacer(minLength: 0)
+            Button("Deny") { state.answer(ask.id, allow: false); done() }.buttonStyle(ActionButtonStyle(large: large))
+            Button("Allow once") { state.answer(ask.id, allow: true); done() }.buttonStyle(ActionButtonStyle(prominent: true, large: large)).disabled(!armed)
+        }
+        .task(id: ask.id) {
+            armed = false
+            try? await Task.sleep(for: .seconds(0.8))
+            if !Task.isCancelled { armed = true }
+        }
     }
 }
 

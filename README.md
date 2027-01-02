@@ -8,7 +8,7 @@
 
 # Sleevetug
 
-Sleevetug lives in your Mac’s notch and watches your builds, tests and coding agents. When one of them needs you, the notch says which one and takes you back to it.
+Sleevetug lives at the top of your Mac’s screen, in the Dynamic Island or around the notch, and watches your builds, tests and coding agents. When one of them needs you, it says which one and takes you back to it.
 
 ```sh
 tug npm test
@@ -22,10 +22,10 @@ It was called BuildBeacon for one release. [That version is still here](https://
 
 <img src="docs/screenshots/notch.webp" alt="The notch three times: a thread along its bottom edge while a run is going, a card with Allow once and Deny when an agent asks, and the full panel." width="100%">
 
-- **Uses the real notch.** At rest it’s just your notch. A thread runs along its edge while something is going, and it grows into a card when a run has something to say. No notch on your display? It sits in the menu bar.
+- **Uses the island or the notch.** At rest it adds nothing. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows there as a Live Activity. On a notched Mac it shows just under the notch. A card opens when a run has something to say. No notch or island? It sits in the menu bar. *The Alpha 2 download predates this and still has the earlier notch design (the one in the pictures); [build from source](#build-it) for the island.*
 - **Remembers what worked.** When a test breaks you get the commits and files that changed since it last passed, whether it’s flaky (the same code has done both), and how long it usually takes.
 - **Catches you up.** Come back to your desk and one card says what finished, what broke and who’s waiting.
-- **Lets you answer.** Allow once or deny an agent’s request from the notch, with the whole request in front of you. Off until you turn it on.
+- **Lets you answer.** Allow once or deny an agent’s request from the top of the screen, with the whole request in front of you. Off until you turn it on.
 - **Gives every run a key.** A Stream Deck plugin comes with it. Any phone, tablet or Steam Deck with a browser can show the same keys, and macro pads can use global shortcuts.
 - **Takes a tug from anything.** `tug signal done --tool "Backup"` puts any script or tool in the same place.
 
@@ -93,17 +93,19 @@ Alpha 2, on one Apple silicon MacBook with macOS 15, 26 December 2026.
 | **Automated** | 70 tests on the engine, hooks, deck server and history. The Stream Deck plugin passes Elgato’s validator and a test against a simulated Stream Deck |
 | **Not tried yet** | A real Stream Deck, phone, tablet or Steam Deck. Notification banners, shortcuts firing, open at login, iTerm2 and editors, Intel Macs, macOS 14 |
 
+Since Alpha 2, checked on a MacBook Pro with a Dynamic Island on macOS 27.3.1 (2 January 2027): the Live Activity starts, its expanded view draws in the island and it ends when the app quits; the approval card and the panel with sample runs. Not checked there: the compact island view by eye, clicking or hovering the island. The new layout has not been tried on a notched Mac or an older macOS.
+
 At rest it uses about 15 MB of memory and next to no processor time.
 
 Known limits are in [architecture](app/docs/ARCHITECTURE.md#known-limits). The main one: agents don’t report the moment you approve something in the terminal, so *Needs you* stays until the approved tool finishes.
 
 ## Build it
 
-Xcode or its command line tools with Swift 6. The app has no packages to install.
+Xcode or its command line tools with Swift 6. The app has no packages to install. The Dynamic Island’s Live Activity is only built with the macOS 27.3 SDK or later (Xcode 27.3); older ones build the app without it.
 
 ```sh
 git clone https://github.com/trishsai/sleevetug.git && cd sleevetug
-swift test --package-path app         # 70 tests
+swift test --package-path app         # 81 tests
 app/scripts/build-app.sh              # universal app, dist/Sleevetug.zip
 app/scripts/demo-runs.sh              # a pass, a failure and one that keeps going
 integrations/streamdeck/build.sh      # the Stream Deck plugin (needs Node)

@@ -16,7 +16,8 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     override func mouseExited(with e: NSEvent) { super.mouseExited(with: e); pointer(nil) }
 }
 
-/// Owns the window over the notch and decides which of its sizes it should be.
+/// Owns the window over the notch and decides which of its sizes it should be. Under a Dynamic Island the ambient
+/// state is a Live Activity that macOS draws, and this window only appears for a card, the glance and the panel.
 @MainActor final class NotchController: NSObject, NSWindowDelegate {
     let model = NotchModel()
     private let state: AppState, nav: PanelNav
@@ -29,8 +30,29 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     private var spoken: Set<String>?
     /// Room around the shape for its shadow.
     private let halo: CGFloat = 36
+    /// A Live Activity only on a display with an island; a notch is drawn on by the app itself.
+    private let island = LiveIslands.make()
+    private var asking: DispatchWorkItem?, expiry: DispatchWorkItem?, hiding: DispatchWorkItem?
+    private var tries = 0
+    /// A menu from a card is open: the card stays, though the pointer has left it.
+    private var menuOpen = false
+    /// A failure or a finished turn leaves the island after this; the menu bar icon keeps showing it.
+    private let lingering: TimeInterval = 600
 
-    init(state: AppState, nav: PanelNav) { self.state = state; self.nav = nav }
+    init(state: AppState, nav: PanelNav) {
+        self.state = state; self.nav = nav
+        super.init()
+        island?.onChange = { [weak self] in self?.update() }
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.menuOpen = true } }
+        center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.menuOpen = false
+                if case .card = self.model.mode { self.after(3) { [weak self] in guard let self, !self.inside, !self.menuOpen else { return }; self.close() } }
+            }
+        }
+    }
 
     var isFull: Bool { model.mode == .full }
     var isOn: Bool { panel != nil }
@@ -40,18 +62,52 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     /// Call when anything changes: settings, displays or runs.
     func update() {
         guard UserDefaults.standard.bool(forKey: UIPrefs.notch) || nav.iconHidden,
-              let s = NSScreen.screens.first(where: { NotchSpace.of($0).real }) ?? (UserDefaults.standard.bool(forKey: UIPrefs.notchAnywhere) ? NSScreen.screens.first : nil) else { remove(); return }
-        let space = NotchSpace.of(s)
+              let s = NSScreen.screens.first(where: { ScreenShape.of($0).cutout != .none }) ?? (UserDefaults.standard.bool(forKey: UIPrefs.notchAnywhere) ? NSScreen.screens.first : nil) else { remove(); return }
+        let space = ScreenShape.of(s)
         if panel == nil || space != model.space || s != screen { screen = s; model.space = space; make() }
         speakUp()
+        syncIsland()
         if !model.mode.open { settle() }
+    }
+    /// Ends the Live Activity before the app quits; one left behind would keep saying something that is no longer watched.
+    func endLiveActivity() { island?.endBeforeQuit() }
+
+    // MARK: Dynamic Island
+
+    private func syncIsland() {
+        expiry?.cancel()
+        guard model.island else { if island?.showing == true { Task { await island?.end() } }; return }
+        island?.sync(state.brief(attentionFor: lingering))
+        // Nothing else may change when an old failure is due to leave, so look again then.
+        let due = state.runs.filter { $0.needsAttention && $0.state != .needsInput }.map { $0.stateChangedAt.addingTimeInterval(lingering).timeIntervalSinceNow }.filter { $0 > 0 }.min()
+        if let due {
+            let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.update() } }
+            expiry = w; DispatchQueue.main.asyncAfter(deadline: .now() + due + 1, execute: w)
+        }
+    }
+    /// macOS grants a Live Activity only to an app with a window on screen, so this runs once ours is showing.
+    private func askIsland(after delay: TimeInterval = 0.35) {
+        guard model.island, let island, !island.showing, asking == nil, state.brief(attentionFor: lingering) != nil else { return }
+        let w = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.asking = nil
+                guard self.panel?.isVisible == true, let brief = self.state.brief(attentionFor: self.lingering) else { return }
+                switch island.start(brief) {
+                case .started: self.tries = 0; if !self.model.mode.open { self.settle() }
+                case .notVisible: self.tries += 1; if self.tries < 4 { self.askIsland(after: 0.5) } else { self.tries = 0 }
+                case .refused: self.tries = 0
+                }
+            }
+        }
+        asking = w; DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: w)
     }
 
     private func make() {
         if panel == nil {
             let p = KeyPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-            p.isOpaque = false; p.backgroundColor = .clear; p.hasShadow = false; p.isReleasedWhenClosed = false; p.hidesOnDeactivate = false
-            p.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3); p.appearance = NSAppearance(named: .darkAqua)
+            p.isOpaque = false; p.backgroundColor = .clear; p.hasShadow = false; p.isReleasedWhenClosed = false; p.hidesOnDeactivate = false; p.animationBehavior = .none
+            p.appearance = NSAppearance(named: .darkAqua)
             p.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]; p.title = "Sleevetug notch"
             p.onCancel = { [weak self] in self?.back() }
             p.delegate = self
@@ -63,12 +119,17 @@ private final class NotchHost: NSHostingView<NotchSurface> {
             p.contentView = host
             panel = p
         }
+        // Over the menu bar. Under a Dynamic Island, one level lower than over a notch: the island is macOS's own window
+        // and stays on top, so our shape sits behind it and never covers anyone's Live Activity.
+        panel?.level = model.island ? .statusBar : NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         frame(for: model.size)
-        panel?.orderFrontRegardless()
+        // Resting under an island there is nothing to draw, and a window there could take clicks meant for macOS.
+        if model.island && model.mode == .rest { panel?.orderOut(nil) } else { panel?.orderFrontRegardless() }
     }
     private func remove() {
         guard let p = panel else { return }
-        stopWatchingClicks(); timer?.cancel(); shrink?.cancel()
+        stopWatchingClicks(); timer?.cancel(); shrink?.cancel(); asking?.cancel(); asking = nil; expiry?.cancel(); hiding?.cancel()
+        if island?.showing == true { Task { await island?.end() } }
         p.orderOut(nil); p.contentView = nil; panel = nil; model.mode = .rest; spoken = nil
     }
 
@@ -89,8 +150,7 @@ private final class NotchHost: NSHostingView<NotchSurface> {
         shrink = w; DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: w)
     }
     private func frame(for s: CGSize) {
-        let m = model.mode.open ? halo : 0, w = s.width + 2 * (model.mode == .rest ? 0 : 14) + 2 * m, h = max(1, s.height + m), sp = model.space
-        let f = NSRect(x: (sp.midX - w / 2).rounded(), y: sp.top - h, width: w, height: h)
+        let f = model.space.window(for: s, flare: model.mode == .rest ? 0 : model.island ? 1 : 14, halo: model.mode.open ? halo : 0)
         if panel?.frame != f { panel?.setFrame(f, display: true) }
     }
 
@@ -102,10 +162,28 @@ private final class NotchHost: NSHostingView<NotchSurface> {
         model.mode = m
         if m == .rest { model.content = .zero }
         if m.open { frame(for: CGSize(width: max(model.size.width, 440), height: max(model.size.height, 200))) }
+        else if m == .lip && model.island { frame(for: CGSize(width: max(model.size.width, 240), height: model.size.height)) }
+        hiding?.cancel()
+        if m != .rest { panel?.orderFrontRegardless() }
+        else if model.island {
+            // Let it shrink back into the island first.
+            let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { guard let self, self.model.mode == .rest else { return }; self.panel?.orderOut(nil); self.inside = false } }
+            hiding = w; DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: w)
+        }
         shrinkSoon()
+        if m.open || m == .lip { askIsland() }
         if m != .full { stopWatchingClicks() }
     }
-    private func settle() { go(state.activeRuns.isEmpty && state.attentionCount == 0 ? .rest : .lip) }
+    private func settle() {
+        var quiet = state.activeRuns.isEmpty && state.attentionCount == 0
+        // With an island, the system shows this; ours only stands in when it cannot (turned off, or refused).
+        if model.island, let island {
+            let brief = state.brief(attentionFor: lingering)
+            quiet = quiet || island.showing || brief.map(island.wasDismissed) != false
+        }
+        go(quiet ? .rest : .lip)
+        if model.mode == .lip { askIsland() }
+    }
     private func after(_ s: TimeInterval, _ f: @escaping @MainActor () -> Void) {
         timer?.cancel()
         let w = DispatchWorkItem { MainActor.assumeIsolated(f) }
@@ -127,7 +205,7 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     }
     /// Whether this display's notch says it, so no banner is needed.
     func speaks(of r: RunRecord) -> Bool { isOn && wanted(r) && !UserDefaults.standard.bool(forKey: UIPrefs.notchBanner) }
-    private func rest(for r: RunRecord) { after(r.state == .succeeded ? 4 : r.state == .needsInput ? 12 : 8) { [weak self] in guard let self, !self.inside else { return }; self.close() } }
+    private func rest(for r: RunRecord) { after(r.state == .succeeded ? 4 : r.state == .needsInput ? 12 : 8) { [weak self] in guard let self, !self.inside, !self.menuOpen else { return }; self.close() } }
     /// The same rules as notifications: muted projects, quiet hours and what you asked to hear about.
     private func wanted(_ r: RunRecord) -> Bool {
         let n = state.settings.notifications
@@ -142,8 +220,9 @@ private final class NotchHost: NSHostingView<NotchSurface> {
     }
 
     private func pointer(_ p: NSPoint?) {
-        let s = model.size, w = panel?.frame.width ?? 0
-        let now = p.map { abs($0.x - w / 2) <= s.width / 2 && (panel!.contentView!.isFlipped ? $0.y : panel!.frame.height - $0.y) <= s.height } ?? false
+        let now = p.flatMap { p in panel.map { w in
+            model.space.contains(CGPoint(x: p.x, y: w.contentView!.isFlipped ? p.y : w.frame.height - p.y), size: model.size, windowWidth: w.frame.width)
+        } } ?? false
         guard now != inside else { return }
         inside = now
         switch (now, model.mode) {
@@ -157,7 +236,7 @@ private final class NotchHost: NSHostingView<NotchSurface> {
             }
         case (true, .card): timer?.cancel()
         case (false, .glance): after(0.22) { [weak self] in guard let self, !self.inside, self.model.mode == .glance else { return }; self.close() }
-        case (false, .card): after(1.6) { [weak self] in guard let self, !self.inside, self.model.mode != .full else { return }; self.close() }
+        case (false, .card): after(1.6) { [weak self] in guard let self, !self.inside, !self.menuOpen, self.model.mode != .full else { return }; self.close() }
         case (false, .rest), (false, .lip): timer?.cancel()
         default: break
         }
@@ -167,9 +246,11 @@ private final class NotchHost: NSHostingView<NotchSurface> {
         guard let p = panel, let s = screen else { return }
         if let id { nav.detailID = id }
         guard model.mode != .full else { return }
-        timer?.cancel(); state.now = Date()
+        timer?.cancel(); hiding?.cancel(); state.now = Date()
         let rows = state.projects.reduce(0) { $0 + $1.front.count }
-        model.room = min(s.visibleFrame.height - 60, 580, max(400, CGFloat(170 + state.projects.count * 44 + rows * 62 + state.attentionCount * 34)))
+        // A pending request adds its message and buttons to a row.
+        let asks = state.runs.filter { state.answerRequest(for: $0.id) != nil }.count
+        model.room = min(s.visibleFrame.height - 60, 580, max(400, CGFloat(170 + state.projects.count * 44 + rows * 62 + state.attentionCount * 34 + asks * 96)))
         go(.full)
         p.makeKeyAndOrderFront(nil)
         outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in MainActor.assumeIsolated { self?.close() } }

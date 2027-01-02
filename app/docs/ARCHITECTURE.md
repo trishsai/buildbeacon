@@ -74,12 +74,27 @@ A record made by `tug signal` carries the tool's name and every description says
 - **Running it again answers it.** A new run of the same command in the same folder marks the earlier failure as
   seen. Lists show the latest run of each command, and the catch-up folds repeats into how the last one ended.
 
-## In the notch
+## In the island and the notch
 
-The app draws one borderless window over the display's notch, using the notch size macOS reports. It has four
-sizes: the notch itself with a thread along its lower edge, a card, a short list under the pointer, and the panel.
-On a display without a notch it uses the menu bar, or draws a notch if you ask for one in Settings. While the notch
-speaks for a run, no macOS notification is sent for it unless you turn both on.
+`ScreenShape` reads the cutout from the display itself: `safeAreaInsets.top` and the two auxiliary areas beside it.
+No width is hard-coded. A cutout narrower than two and a half times its height is treated as a Dynamic Island, since
+no `NSScreen` property says which of the two it is.
+
+- **Dynamic Island, macOS 27.3 or later.** What is running is an ActivityKit Live Activity, drawn by macOS from the
+  `SleevetugLive` widget extension: compact, minimal and expanded views, no buttons, tap to open the app. macOS only
+  starts one while the app has a window on screen. It ends when nothing is left to say, old failures leave after ten
+  minutes, and it ends when the app quits. The app draws nothing at rest.
+- **Cards and the panel** are the app's own borderless window, one level below the system's island, so the island stays
+  on top of it.
+- **Without a Live Activity** (turned off, refused, or built with an older SDK) the app shows a small pill either side
+  of the island.
+- **Notch.** The same window over the notch, with a short row under it while something is going.
+
+On a display with neither, it uses the menu bar, or draws a notch if you ask for one in Settings. While it speaks for a
+run, no macOS notification is sent for it unless you turn both on.
+
+Only a signed-in copy macOS knows about can start a Live Activity: run from a temporary folder, the request fails with
+`unsupportedTarget`. An ad hoc signature is enough; no developer account is needed.
 
 ## Supervising
 

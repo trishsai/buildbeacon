@@ -2,43 +2,44 @@ import AppKit
 import Observation
 import SwiftUI
 import TugCore
+import TugLive
 
-/// Where the notch is, in the display's own points. Read from macOS, never assumed.
-struct NotchSpace: Equatable {
-    var width: CGFloat, height: CGFloat, midX: CGFloat, top: CGFloat
-    /// False on a display without one. The same shape is drawn there instead, and it goes away when there is nothing to say.
-    var real: Bool
-
-    static func of(_ s: NSScreen) -> NotchSpace {
-        if let l = s.auxiliaryTopLeftArea, let r = s.auxiliaryTopRightArea, r.minX > l.maxX, s.safeAreaInsets.top > 0 {
-            return NotchSpace(width: r.minX - l.maxX, height: s.safeAreaInsets.top, midX: (l.maxX + r.minX) / 2, top: s.frame.maxY, real: true)
-        }
-        return NotchSpace(width: 170, height: max(24, s.frame.maxY - s.visibleFrame.maxY), midX: s.frame.midX, top: s.frame.maxY, real: false)
+extension ScreenShape {
+    static func of(_ s: NSScreen) -> ScreenShape {
+        of(frame: s.frame, safeTop: s.safeAreaInsets.top, left: s.auxiliaryTopLeftArea, right: s.auxiliaryTopRightArea, menuBar: s.frame.maxY - s.visibleFrame.maxY)
     }
 }
 
 @Observable @MainActor final class NotchModel {
-    /// The notch is always one of these. Each is the same black shape, larger.
+    /// Always one black shape: on a notch it grows out of the notch, on a Dynamic Island out of the island.
     enum Mode: Equatable {
-        case rest               // exactly the hardware notch: nothing to see
-        case lip                // something is going on: a thread along the bottom edge
+        case rest               // nothing of ours to see
+        case lip                // something is going on, said in a glyph and two words
         case card(String)       // one run has something to say
         case glance             // the pointer is resting on it
         case full               // the whole panel
         var open: Bool { self != .rest && self != .lip }
     }
     var mode: Mode = .rest
-    var space = NotchSpace(width: 180, height: 32, midX: 0, top: 0, real: true)
+    var space = ScreenShape(cutout: .notch, width: 180, height: 32, midX: 0, top: 0)
     /// Height available to the full panel, below the camera.
     var room: CGFloat = 480
     /// What the content below the camera measures.
     var content = CGSize.zero
 
-    var flare: CGFloat { mode.open ? 14 : mode == .lip ? 6 : 0 }
-    var radius: CGFloat { mode == .full ? 26 : mode.open ? 24 : 10 }
+    var island: Bool { space.cutout == .island }
+    var flare: CGFloat { island ? 0 : mode.open ? 14 : mode == .lip ? 6 : 0 }
+    var radius: CGFloat {
+        if island { return mode.open ? (mode == .full ? 30 : 28) : space.pill / 2 }
+        return mode == .full ? 26 : mode.open ? 24 : 10
+    }
     var size: CGSize {
-        guard mode != .rest else { return CGSize(width: space.width, height: space.real ? space.height : 0) }
-        return CGSize(width: max(space.width, content.width), height: space.height + content.height)
+        switch mode {
+        case .rest: return CGSize(width: space.width, height: island ? space.pill : space.cutout == .notch ? space.height : 0)
+        // Beside an island, not below it.
+        case .lip where island: return CGSize(width: max(space.width, content.width), height: space.pill)
+        default: return CGSize(width: max(space.width, content.width), height: space.band + content.height)
+        }
     }
 }
 
@@ -62,7 +63,18 @@ struct NotchShape: Shape {
     }
 }
 
-/// One surface that changes shape. Everything it shows sits below the camera; nothing is placed beside it.
+/// A notch's outline, or, under a Dynamic Island, a floating one that is round on every side.
+struct SurfaceShape: Shape {
+    var radius: CGFloat, flare: CGFloat, floating: Bool
+    var animatableData: AnimatablePair<CGFloat, CGFloat> { get { .init(radius, flare) } set { radius = newValue.first; flare = newValue.second } }
+    func path(in b: CGRect) -> Path {
+        floating ? Path(roundedRect: b, cornerRadius: max(0, min(radius, b.height / 2, b.width / 2)), style: .continuous)
+            : NotchShape(radius: radius, flare: flare).path(in: b)
+    }
+}
+
+/// One surface that changes shape. On a notch everything sits below the camera. Under an island the open shapes
+/// do too, which leaves the top of the shape to the island and to whatever macOS is showing in it.
 struct NotchSurface: View {
     @Bindable var state: AppState
     @Bindable var nav: PanelNav
@@ -75,25 +87,28 @@ struct NotchSurface: View {
         let grow: Animation = still ? .easeOut(duration: 0.16) : model.mode.open ? Motion.arrive : Motion.settle
         ZStack(alignment: .top) { body(shape); words(shape, outer, size.height) }
             .frame(width: outer, height: size.height, alignment: .top)
-            .opacity(model.space.real || model.mode != .rest ? 1 : 0)
+            .opacity(model.mode != .rest || model.space.cutout == .notch ? 1 : 0)
+            .padding(.top, model.space.drop)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .animation(grow, value: size)
             .animation(still ? nil : Motion.settle, value: model.flare)
             .environment(\.ground, .black).environment(\.colorScheme, .dark).foregroundStyle(Tone.ink)
     }
-    private var shape: NotchShape { NotchShape(radius: model.radius, flare: model.flare) }
-    private func body(_ shape: NotchShape) -> some View {
+    private var shape: SurfaceShape { SurfaceShape(radius: model.radius, flare: model.flare, floating: model.island) }
+    private func body(_ shape: SurfaceShape) -> some View {
         shape.fill(.black)
+            // The same faint line macOS puts round the island, so it reads on a black desktop.
+            .overlay { if model.island { shape.stroke(.white.opacity(0.12), lineWidth: 1) } }
             .shadow(color: .black.opacity(model.mode.open ? 0.32 : 0), radius: 12, y: 6)
             .contentShape(shape).onTapGesture { act.press() }
             .accessibilityHidden(true)
     }
-    private func words(_ shape: NotchShape, _ width: CGFloat, _ height: CGFloat) -> some View {
+    private func words(_ shape: SurfaceShape, _ width: CGFloat, _ height: CGFloat) -> some View {
         ZStack(alignment: .top) {
             content.fixedSize(horizontal: true, vertical: true)
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { act.measured($0) }
         }
-        .padding(.top, model.space.height)
+        .padding(.top, model.island && model.mode == .lip ? 0 : model.space.band)
         .frame(width: width, height: height, alignment: .top)
         .clipShape(shape)
     }
@@ -104,7 +119,7 @@ struct NotchSurface: View {
     @ViewBuilder private var content: some View {
         switch model.mode {
         case .rest: Color.clear.frame(width: model.space.width, height: 0)
-        case .lip: NotchLip(state: state, width: model.space.width).transition(.opacity)
+        case .lip: NotchLip(state: state, space: model.space).transition(.opacity)
         case .card(let id): NotchCard(state: state, nav: nav, runID: id, act: act).id(id).transition(swap)
         case .glance: NotchGlance(state: state, nav: nav, act: act).transition(swap)
         case .full: PanelView(state: state, nav: nav).frame(width: Metric.panelWidth, height: model.room).transition(swap)
@@ -122,55 +137,45 @@ struct NotchSurface: View {
 
 // MARK: - Contents
 
-/// A thread that moves when the command prints something, and only then.
-struct NotchThread: View {
-    var tint: Color
-    var activity: Date?
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var plucked: Date?
-    private let ring: TimeInterval = 1.1
-    private func wave(_ s: CGSize, _ age: TimeInterval) -> Path {
-        let left = max(0, 1 - age / ring), amp = Double(s.height) * 0.42 * left * left, mid = Double(s.height) / 2, w = Double(s.width) - 3
-        var p = Path()
-        for i in 0...24 {
-            let k = Double(i) / 24, y = mid + sin(k * 9 + age * 21) * amp * sin(k * .pi), at = CGPoint(x: 1.5 + k * w, y: y)
-            if i == 0 { p.move(to: at) } else { p.addLine(to: at) }
-        }
-        return p
-    }
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: plucked == nil)) { t in
-            Canvas { c, s in
-                let age = plucked.map { t.date.timeIntervalSince($0) } ?? ring
-                c.stroke(wave(s, age), with: .color(tint), style: .init(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-            }
-        }
-        .onChange(of: activity) { _, _ in
-            guard !still else { return }
-            let now = Date(); plucked = now
-            DispatchQueue.main.asyncAfter(deadline: .now() + ring) { if plucked == now { plucked = nil } }
-        }
-    }
-}
-
+/// The compact state: one symbol and the words for it. Under a notch, or either side of an island the way
+/// macOS lays out a compact Live Activity. With an island this only stands in when there is no Live Activity.
 struct NotchLip: View {
     var state: AppState
-    var width: CGFloat
+    var space: ScreenShape
+    private let flank: CGFloat = 84
     var body: some View {
-        let waiting = state.attentionRuns.filter(\.needsAttention), running = state.runs.filter { $0.state == .running }
-        HStack(spacing: 9) {
-            ForEach(waiting.prefix(4)) { StateShape(state: $0.state).fill(Tone.of($0.state)).frame(width: 12, height: 12) }
-            ForEach(Array(running.prefix(3).enumerated()), id: \.element.id) { i, r in
-                NotchThread(tint: Tone.flare[i % 3], activity: r.lastOutputAt).frame(maxWidth: running.count == 1 ? 84 : 34)
+        if let b = state.brief() {
+            Group {
+                if space.cutout == .island {
+                    HStack(spacing: 0) {
+                        sign(b).frame(width: flank)
+                        Color.clear.frame(width: space.width)
+                        words(b).frame(width: flank)
+                    }
+                    .frame(height: space.pill)
+                } else {
+                    HStack(spacing: 8) { sign(b); words(b) }.padding(.horizontal, 18).frame(minWidth: space.width).frame(height: 24)
+                }
             }
+            .animation(Motion.quick, value: b.short)
+            .accessibilityElement(children: .ignore).accessibilityLabel(b.title)
         }
-        .padding(.horizontal, 20).frame(width: width, height: waiting.isEmpty ? 11 : 20)
-        .animation(Motion.quick, value: waiting.map(\.id) + running.map(\.id))
-        .accessibilityElement(children: .ignore).accessibilityLabel(state.headline.text)
+    }
+    @ViewBuilder private func sign(_ b: Brief) -> some View {
+        if b.state == .running {
+            Mark(size: 18)
+        } else {
+            StateShape(state: b.state).fill(Tone.of(b.state)).frame(width: 12, height: 12)
+        }
+    }
+    private func words(_ b: Brief) -> some View {
+        Text(b.since.map { Fmt.span(state.now.timeIntervalSince($0)) } ?? b.short)
+            .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1)
+            .foregroundStyle(b.state == .running ? Tone.ink : Tone.of(b.state))
     }
 }
 
-/// One run speaking up: what happened, and the few things you might do about it.
+/// One run speaking up: what happened, the one thing you would most likely do, and the rest behind "…".
 struct NotchCard: View {
     var state: AppState
     var nav: PanelNav
@@ -179,36 +184,37 @@ struct NotchCard: View {
     var body: some View {
         if let run = state.run(runID) {
             let ask = run.state == .needsInput ? state.answerRequest(for: run.id) : nil
+            let compare = run.state == .failed && state.history(for: run.id)?.lastPass != nil
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
                     StateBadge(state: run.state)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Say.title(run, name: state.name(run))).font(.title).lineLimit(1)
-                        if ask == nil { Text(Say.note(run, history: state.history(for: run.id))).font(.bodyText).foregroundStyle(Tone.soft).lineLimit(2).frame(maxWidth: 330, alignment: .leading).fixedSize(horizontal: false, vertical: true) }
-                        else { Text("\(run.provider?.displayName ?? "Agent") is waiting for an answer").font(.bodyText).foregroundStyle(Tone.soft) }
+                        Text(ask == nil ? Say.note(run, history: state.history(for: run.id)) : "\(run.provider?.displayName ?? "Agent") is waiting for an answer")
+                            .font(.bodyText).foregroundStyle(Tone.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+                    MoreMenu {
+                        if ask != nil { Button("Answer in the terminal") { state.returnToWork(run.id); act.close() } }
+                        else if compare || !run.needsAttention { Button(state.returnTitle(for: run)) { state.returnToWork(run.id); act.close() } }
+                        Button("Show details") { act.full(run.id) }
+                        if run.needsAttention && ask == nil { Button("Mark seen") { state.acknowledge(run.id); act.close() } }
                     }
                 }
-                .frame(maxWidth: 390, alignment: .leading).accessibilityElement(children: .combine)
                 if let ask {
                     Text(ask.message).font(.output).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Tone.raised))
-                }
-                HStack(spacing: 7) {
-                    if let ask {
-                        Button("Allow once") { state.answer(ask.id, allow: true); act.close() }.buttonStyle(ActionButtonStyle(prominent: true, large: true))
-                        Button("Deny") { state.answer(ask.id, allow: false); act.close() }.buttonStyle(ActionButtonStyle(large: true))
+                    AnswerButtons(state: state, ask: ask, large: true, done: act.close)
+                } else if run.needsAttention {
+                    HStack {
                         Spacer(minLength: 0)
-                        Button(state.returnTitle(for: run)) { state.returnToWork(run.id); act.close() }.buttonStyle(ActionButtonStyle(large: true))
-                    } else if run.needsAttention {
-                        let compare = run.state == .failed && state.history(for: run.id)?.lastPass != nil
                         if compare { Button("What changed?") { act.full(run.id) }.buttonStyle(ActionButtonStyle(prominent: true, large: true)) }
-                        Button(state.returnTitle(for: run)) { state.returnToWork(run.id); act.close() }.buttonStyle(ActionButtonStyle(prominent: !compare, large: true))
-                        Button("Mark seen") { state.acknowledge(run.id); act.close() }.buttonStyle(ActionButtonStyle(large: true))
+                        else { Button(state.returnTitle(for: run)) { state.returnToWork(run.id); act.close() }.buttonStyle(ActionButtonStyle(prominent: true, large: true)) }
                     }
                 }
             }
-            .fixedSize(horizontal: ask == nil, vertical: true).padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 18).frame(minWidth: 300, maxWidth: ask == nil ? nil : 440, alignment: .leading)
+            .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 16).frame(width: 400, alignment: .leading)
         }
     }
 }
@@ -311,6 +317,7 @@ enum Say {
 }
 
 extension AppState {
+    func brief(attentionFor: TimeInterval? = nil) -> Brief? { Brief.of(runs, now: now, attentionFor: attentionFor, name: { name($0) }) }
     /// The user's label for a project if there is one, else its folder name.
     func name(_ r: RunRecord) -> String { settings.projects[r.projectPath]?.label ?? r.projectName }
 }

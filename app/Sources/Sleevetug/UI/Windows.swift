@@ -77,7 +77,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Mark(size: 44).padding(.bottom, 16)
                 Text("Watch one real command").font(.system(size: 25, weight: .semibold, design: .rounded)).tracking(-0.4)
-                Text("Pick a project and type a command you already run there. Your notch grows a thread the moment it starts.").font(.system(size: 13)).lineSpacing(3).foregroundStyle(Tone.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                Text("Pick a project and type a command you already run there. It shows up by the camera the moment it starts.").font(.system(size: 13)).lineSpacing(3).foregroundStyle(Tone.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 VStack(alignment: .leading, spacing: 10) {
                     TextField("Command", text: $command, prompt: Text("npm run build")).textFieldStyle(.plain).font(.command).onSubmit(start)
                         .padding(.horizontal, 12).frame(height: 36).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Tone.well))
@@ -143,17 +143,22 @@ struct SettingsView: View {
         .onAppear { state.refreshIntegrations() }
     }
 
+    private var hasIsland: Bool { NSScreen.screens.contains { ScreenShape.of($0).cutout == .island } }
+
     @ViewBuilder private var content: some View {
         switch tab {
         case .general:
             Section {
-                Toggle("Live in the notch", isOn: $notch)
-                Toggle("Open when the pointer rests on it", isOn: $notchHover).disabled(!notch)
-                Toggle("Draw one on displays without a notch", isOn: $notchAnywhere).disabled(!notch)
-            } header: { Text("Notch") } footer: { Footnote("When nothing is running it is just your notch. A thread along the edge means something is running, and it grows downward when a run needs you. Click it for everything.") }
+                Toggle(hasIsland ? "Live in the Dynamic Island" : "Live in the notch", isOn: $notch)
+                if !hasIsland { Toggle("Open when the pointer rests on it", isOn: $notchHover).disabled(!notch) }
+                Toggle("Draw one on displays without a notch or island", isOn: $notchAnywhere).disabled(!notch)
+            } header: { Text(hasIsland ? "Dynamic Island" : "Notch") } footer: {
+                Footnote(hasIsland ? "While something runs or waits for you, macOS shows it in the island as a Live Activity. Click it to open Sleevetug. A card grows from the island when a run needs you."
+                    : "When nothing is running it is just your notch. A thread and a few words under it say what is going on, and it grows downward when a run needs you. Click it for everything.")
+            }
             Section {
                 Toggle("Name the project in the menu bar when something needs you", isOn: $menuText)
-            } header: { Text("Menu bar") } footer: { if nav.iconHidden { Footnote("Your menu bar is full, so macOS is hiding the Sleevetug icon behind the notch. Everything is in the notch itself too.") } }
+            } header: { Text("Menu bar") } footer: { if nav.iconHidden { Footnote("Your menu bar is full, so macOS is hiding the Sleevetug icon behind the camera. Everything is still one click away from there.") } }
             Section { Toggle("Open at login", isOn: Binding(get: { state.launchAtLogin }, set: { state.launchAtLogin = $0 })) }
             Section("tug command") {
                 LabeledContent(state.cliStatus.summary) { if state.cliStatus.installed { Button("Remove") { state.uninstallCLI() } } else { Button("Install") { state.installCLI() } } }
@@ -171,7 +176,7 @@ struct SettingsView: View {
                 Toggle("A run succeeds", isOn: $state.settings.notifications.onSuccess)
                 if state.settings.notifications.onSuccess { Stepper("Only if it took at least \(Int(state.settings.notifications.minimumSuccessSeconds)) seconds", value: $state.settings.notifications.minimumSuccessSeconds, in: 0...600, step: 5) }
                 Toggle("Play a sound", isOn: $state.settings.notifications.sound)
-                Toggle("Send a macOS banner as well as using the notch", isOn: $notchBanner).disabled(!notch)
+                Toggle(hasIsland ? "Send a macOS banner as well as the card" : "Send a macOS banner as well as using the notch", isOn: $notchBanner).disabled(!notch)
             }.disabled(!state.settings.notifications.enabled)
             Section {
                 Toggle("Quiet hours", isOn: $state.settings.notifications.quietHoursEnabled)

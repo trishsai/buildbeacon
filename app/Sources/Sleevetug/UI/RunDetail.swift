@@ -53,10 +53,9 @@ struct RunDetailView: View {
             }.font(.bodyText)
             if let ask = state.answerRequest(for: run.id) { AnswerBox(state: state, ask: ask) }
             HStack(spacing: 6) {
-                Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }.buttonStyle(ActionButtonStyle(prominent: true)).keyboardShortcut(.return, modifiers: .command)
-                if state.canRerun(run), !run.state.isActive { Button("Run again") { state.rerun(run.id) }.buttonStyle(ActionButtonStyle()).keyboardShortcut("r") }
+                // Run again, Mark seen and the rest are in the … menu above. Stop stays in reach while something runs.
+                Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }.buttonStyle(ActionButtonStyle(prominent: state.answerRequest(for: run.id) == nil)).keyboardShortcut(.return, modifiers: .command)
                 if state.canStop(run) { Button("Stop…") { confirmStop = true }.buttonStyle(ActionButtonStyle(destructive: true)).keyboardShortcut(".") }
-                if run.needsAttention { Button("Mark seen") { state.acknowledge(run.id) }.buttonStyle(ActionButtonStyle()) }
                 Spacer(minLength: 0)
                 if run.kind == .command, !compact {
                     Picker("View", selection: $page) { ForEach(Page.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden().fixedSize()
@@ -68,6 +67,7 @@ struct RunDetailView: View {
         .padding(.horizontal, compact ? Metric.pad : 24).padding(.top, compact ? 10 : 18).padding(.bottom, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Tone.rule).frame(height: 1) }
         .background { Button("") { page = .log }.keyboardShortcut("f").opacity(0).disabled(run.kind == .agent).accessibilityHidden(true) }
+        .background { Button("") { state.rerun(run.id) }.keyboardShortcut("r").opacity(0).disabled(!state.canRerun(run) || run.state.isActive).accessibilityHidden(true) }
     }
     private func facts(_ r: RunRecord) -> String { "\(Fmt.clock(r.startedAt)), \(Fmt.span(state.elapsed(r)))" }
 

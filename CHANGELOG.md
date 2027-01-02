@@ -2,6 +2,22 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project is in alpha, so anything can still change between releases.
 
+## [Unreleased]
+
+### Added
+
+- Dynamic Island support: on macOS 27.3 or later, what is running shows as a system Live Activity.
+
+### Changed
+
+- The card, the panel and the compact view are redrawn with one main action each; the rest is behind “…”. Allow once is disabled for a moment after a request appears.
+- The compact view under a notch shows one sign and a few words.
+
+### Fixed
+
+- On a Mac with a Dynamic Island, the app no longer draws a black tab over the island.
+- The build and demo scripts are executable, so the commands in the README run as written.
+
 ## [0.2.0-alpha.2] - 2026-12-26
 
 BuildBeacon is now **Sleevetug**, and `beacon` is now `tug`. Another free Mac app was already called BuildBeacon. Your records and settings are copied over on first launch; the AI key isn’t, so enter it again.

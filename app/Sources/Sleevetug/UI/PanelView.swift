@@ -58,7 +58,6 @@ struct PanelView: View {
                 }
                 .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                if state.attentionCount > 1 { Button("Mark all seen") { state.acknowledgeAll() }.buttonStyle(ActionButtonStyle()) }
             }
             if let c = state.catchUp {
                 Button { nav.showingCatchUp = true } label: {
@@ -124,22 +123,23 @@ struct PanelView: View {
             HStack(spacing: 6) {
                 Button { nav.composing.toggle() } label: { Label(nav.composing ? "Close" : "Run a command", systemImage: nav.composing ? "xmark" : "plus") }
                     .buttonStyle(ActionButtonStyle()).keyboardShortcut("n")
-                if !state.savedCommands.isEmpty {
-                    Menu("Saved") { ForEach(state.savedCommands) { c in Button(c.name) { nav.selected = state.startSaved(c) } } }
-                        .menuStyle(.borderlessButton).fixedSize().font(.system(size: 12, weight: .medium)).padding(.horizontal, 6)
-                }
                 Spacer()
-                Button { nav.openWindow(nav.selected) } label: { Image(systemName: "macwindow") }.buttonStyle(IconButtonStyle()).help("Open run records").accessibilityLabel("Open run records").keyboardShortcut("o")
-                Menu {
+                MoreMenu {
+                    if state.attentionCount > 0 { Button("Mark all seen") { state.acknowledgeAll() }; Divider() }
+                    if !state.savedCommands.isEmpty {
+                        Menu("Run a saved command") { ForEach(state.savedCommands) { c in Button(c.name) { nav.selected = state.startSaved(c) } } }
+                    }
+                    Button("Run records") { nav.openWindow(nav.selected) }
                     Button("Catch me up") { state.showLastCatchUp(); nav.showingCatchUp = true }
                     Divider()
                     Button("Settings…") { nav.openSettings() }.keyboardShortcut(",")
                     Button("Setup guide") { nav.openWelcome() }
                     Divider()
                     Button("Quit Sleevetug") { NSApp.terminate(nil) }.keyboardShortcut("q")
-                } label: { Image(systemName: "gearshape") }
-                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().frame(width: 28, height: 28).accessibilityLabel("Settings and more")
+                }
             }
+            // ⌘O still opens the records now that it has no button of its own.
+            .background { Button("") { nav.openWindow(nav.selected) }.keyboardShortcut("o").opacity(0).accessibilityHidden(true) }
             .padding(.horizontal, 10).frame(height: 44)
         }
         .background(ground).overlay(alignment: .top) { Rectangle().fill(Tone.rule).frame(height: 1) }
@@ -190,11 +190,16 @@ struct RunRow: View {
                     if !run.state.isActive { Text(Fmt.ago(run.endedAt ?? run.updatedAt, now: state.now)).foregroundStyle(Tone.soft).layoutPriority(1) }
                 }.font(.small)
                 if showsTrace { TraceStrip(run: run, axis: axis, now: state.now).padding(.top, 2) }
-                if let ask { AnswerBox(state: state, ask: ask, inList: true).padding(.top, 4) }
-                else if run.needsAttention {
-                    HStack(spacing: 6) {
-                        Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }.buttonStyle(ActionButtonStyle(prominent: true))
-                        Button("Mark seen") { state.acknowledge(run.id) }.buttonStyle(ActionButtonStyle())
+                if let ask {
+                    // "…" shares the buttons' line, on the other side, so it is never mistaken for an answer.
+                    AnswerBox(state: state, ask: ask)
+                        .overlay(alignment: .bottomLeading) { MoreMenu { RunMenu(state: state, run: run) }.padding(12) }
+                        .padding(.top, 4)
+                } else if run.needsAttention {
+                    HStack(spacing: 8) {
+                        Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }.buttonStyle(ActionButtonStyle())
+                        Spacer(minLength: 0)
+                        MoreMenu { RunMenu(state: state, run: run) }
                     }.padding(.top, 4)
                 }
             }

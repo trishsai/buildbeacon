@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="${SLEEVETUG_BUILD_DIR:-$HOME/Library/Caches/SleevetugBuild}"
 DIST="$ROOT/../dist"
 VERSION="$(sed -n 's/.*static let string = "\(.*\)".*/\1/p' "$ROOT/Sources/TugCore/Models.swift")"
+BUILD=3
 
 args=(--package-path "$ROOT" --scratch-path "$CACHE/release" -c release)
 if swift build "${args[@]}" --arch arm64 --arch x86_64; then
@@ -42,8 +43,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>Sleevetug</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleVersion</key><string>${BUILD}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSSupportsLiveActivities</key><true/>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <key>CFBundleURLTypes</key><array><dict>
@@ -57,8 +59,41 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
+# The Live Activity's widget extension, for the Dynamic Island. ActivityKit is on macOS from the 27.3 SDK;
+# built with an older one, the app has no Live Activity and draws its own surface instead.
+LIVE=""
+SDK="$(xcrun --sdk macosx --show-sdk-version)"
+if printf '27.3\n%s\n' "$SDK" | sort -V -C; then
+  LIVE="$APP/Contents/PlugIns/SleevetugLive.appex"
+  mkdir -p "$LIVE/Contents/MacOS"
+  cp "$BIN/SleevetugLive" "$LIVE/Contents/MacOS/SleevetugLive"
+  cat > "$LIVE/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.sleevetug.app.live</string>
+  <key>CFBundleName</key><string>SleevetugLive</string>
+  <key>CFBundleDisplayName</key><string>Sleevetug</string>
+  <key>CFBundleExecutable</key><string>SleevetugLive</string>
+  <key>CFBundlePackageType</key><string>XPC!</string>
+  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+  <key>CFBundleVersion</key><string>${BUILD}</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+  <key>LSMinimumSystemVersion</key><string>27.3</string>
+  <key>NSSupportsLiveActivities</key><true/>
+  <key>NSExtension</key><dict>
+    <key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string>
+  </dict>
+</dict></plist>
+PLIST
+  plutil -lint "$LIVE/Contents/Info.plist" >/dev/null
+else
+  echo "note: the macOS $SDK SDK has no ActivityKit for macOS; building without the Dynamic Island Live Activity" >&2
+fi
+
 find "$CACHE/stage" -name '._*' -delete
 xattr -cr "$APP"
+[ -z "$LIVE" ] || codesign --force --sign - --entitlements "$ROOT/SleevetugLive.entitlements" "$LIVE"
 codesign --force --sign - "$APP/Contents/Helpers/tug"
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"

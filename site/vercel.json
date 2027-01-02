@@ -7,7 +7,7 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "buildbeacon-app.vercel.app" }],
       "destination": "https://sleevetug.vercel.app/",
       "permanent": true

@@ -22,6 +22,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The build and demo scripts are executable, so the commands in the README run as written.
 - A “…” menu no longer repeats the button beside it.
 - `demo-runs.sh` no longer waits for its background job when its output is piped.
+- The download no longer carries file paths from the machine that built it.
 
 ### Known limits
 

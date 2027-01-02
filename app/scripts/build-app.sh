@@ -93,6 +93,10 @@ fi
 
 find "$CACHE/stage" -name '._*' -delete
 xattr -cr "$APP"
+# The debug map names every object file by its full path on the machine that built it, user name included.
+for f in "$APP/Contents/MacOS/Sleevetug" "$APP/Contents/Helpers/tug" ${LIVE:+"$LIVE/Contents/MacOS/SleevetugLive"}; do
+  strip -S "$f" 2>/dev/null
+done
 [ -z "$LIVE" ] || codesign --force --sign - --entitlements "$ROOT/SleevetugLive.entitlements" "$LIVE"
 codesign --force --sign - "$APP/Contents/Helpers/tug"
 codesign --force --sign - "$APP"

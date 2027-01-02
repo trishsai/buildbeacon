@@ -81,9 +81,10 @@ No width is hard-coded. A cutout narrower than two and a half times its height i
 no `NSScreen` property says which of the two it is.
 
 - **Dynamic Island, macOS 27.3 or later.** What is running is an ActivityKit Live Activity, drawn by macOS from the
-  `SleevetugLive` widget extension: compact, minimal and expanded views. A click opens the app. macOS only starts one
-  while the app has a window on screen. It ends when nothing is left to say, old failures leave after ten minutes, and
-  it ends when the app quits. The app draws nothing at rest.
+  `SleevetugLive` widget extension: compact, minimal and expanded views. A click on the compact view expands it, and a
+  click on the expanded view opens the run in the app. macOS only starts one while the app has a window on screen. It
+  ends when nothing is left to say, old failures leave after ten minutes, and it ends when the app quits. The app draws
+  nothing at rest.
 - **Asking from the island.** When a run starts waiting, the app updates the activity with an `AlertConfiguration` and
   macOS opens the island by itself, with the request, Deny and Allow once. The request is shown only if all of it fits
   (`IslandText`: three lines of 40 monospaced columns, no invisible or direction-changing characters). Otherwise there
@@ -95,7 +96,7 @@ no `NSScreen` property says which of the two it is.
   Allow once is not a link for the first second, and an answer is sent only while that request is still the one on
   show and still waiting (`IslandGate`).
 - **What the island can't do.** macOS closes the opened island after about three seconds, and there is no API to change
-  that. Resting the pointer on it keeps it open; a click and hold on the compact view brings it back. In a full-screen
+  that. Resting the pointer on it keeps it open; a click on the compact view brings it back. In a full-screen
   app the compact view is hidden along with the menu bar, so once the island closes nothing shows until the pointer is
   at the top of the screen. No card is dropped in that case.
 - **Cards and the panel** are the app's own borderless window, one level below the system's island, so the island stays

@@ -19,7 +19,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Not notarised, so macOS blocks the first launch.
 - The island’s buttons are links, not App Intents: macOS did not deliver App Intent buttons to an app with an ad hoc signature and no team ID.
-- macOS closes the opened island after about three seconds. Rest the pointer on it to keep it open, or click and hold the island to reopen it.
+- macOS closes the opened island after about three seconds. Rest the pointer on it to keep it open, or click the island to reopen it.
 - In a full-screen app the island’s contents are hidden again once it closes, and no card is shown instead. Move the pointer to the top of the screen.
 - A second request doesn’t open the island while the first is still waiting. It shows as “1 more waiting” and opens after the first is answered.
 - Not tried on a notched Mac, a Mac with neither notch nor island, or macOS older than 27.3.

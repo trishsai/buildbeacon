@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sleevetug key</title>
+<style>
+  body { margin: 0; padding: 8px 16px; background: #2d2d2d; color: #d8d8d8; font: 12px -apple-system, system-ui, sans-serif; }
+  label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; }
+  select, input { font: inherit; color: inherit; background: #3d3d3d; border: 1px solid #555; border-radius: 4px; padding: 4px 6px; }
+  :focus-visible { outline: 2px solid #4f9cff; outline-offset: 1px; }
+  p { color: #9a9a9a; }
+  [hidden] { display: none; }
+</style>
+<label id="slot-row" hidden>Run number <input id="slot" type="number" min="1" max="24" placeholder="By position"></label>
+<label id="saved-row" hidden>Command <select id="saved"><option value="">By position</option></select></label>
+<p id="hint"></p>
+<script>
+  window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+    const { action, context, payload } = JSON.parse(actionInfo);
+    let settings = payload.settings ?? {};
+    const saved = action.endsWith('.saved');
+    const $ = (id) => document.getElementById(id);
+    $(saved ? 'saved-row' : 'slot-row').hidden = false;
+    $('hint').textContent = saved
+      ? 'Mark a saved command for the deck in Sleevetug to see it here.'
+      : 'Run 1 is the one that needs you most.';
+    $('slot').value = settings.slot ?? '';
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+    const send = (message) => socket.send(JSON.stringify(message));
+    const store = (next) => { settings = next; send({ event: 'setSettings', context: uuid, payload: settings }); };
+    socket.onopen = () => {
+      send({ event: registerEvent, uuid });
+      if (saved) send({ event: 'sendToPlugin', action, context: uuid, payload: { ask: 'saved' } });
+    };
+    socket.onmessage = ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.event !== 'sendToPropertyInspector' || !message.payload.saved) return;
+      for (const command of message.payload.saved) $('saved').add(new Option(`${command.name} (${command.project})`, command.id));
+      $('saved').value = settings.id ?? '';
+    };
+    $('slot').onchange = () => store(Number($('slot').value) > 0 ? { slot: Number($('slot').value) } : {});
+    $('saved').onchange = () => store($('saved').value ? { id: $('saved').value } : {});
+  };
+</script>

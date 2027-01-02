@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Docs | Sleevetug</title>
+<meta name="description" content="How to install Sleevetug, record a command, read the notch, connect Claude Code and Codex, and put your runs on a Stream Deck, phone or tablet.">
+<link rel="canonical" href="https://sleevetug.vercel.app/docs.html">
+<meta property="og:title" content="Using Sleevetug">
+<meta property="og:image" content="https://sleevetug.vercel.app/img/og.jpg">
+<meta name="theme-color" content="#fbf6f7">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-256.png">
+<link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#install">Skip to the docs</a>
+<header class="top plain">
+  <a class="name" href="/" aria-label="Sleevetug, home"><img src="/img/favicon.svg" width="28" height="28" alt="">Sleevetug</a>
+  <nav aria-label="Main"><a href="/#try">Try it</a><a href="/#works">Works with</a><a href="/docs.html" aria-current="page">Docs</a><a href="https://github.com/trishsai/sleevetug">GitHub</a></nav>
+  <a class="pill" href="/#download">Download</a>
+</header>
+<main>
+  <nav class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#record">Record a command</a></li>
+      <li><a href="#notch">Read the notch</a></li>
+      <li><a href="#memory">What changed</a></li>
+      <li><a href="#away">While you were away</a></li>
+      <li><a href="#agents">Claude Code and Codex</a></li>
+      <li><a href="#signal">Anything else</a></li>
+      <li><a href="#deck">Keys and decks</a></li>
+      <li><a href="#back">Getting back to work</a></li>
+      <li><a href="#privacy">Files and privacy</a></li>
+      <li><a href="#tested">What’s been tested</a></li>
+    </ol>
+  </nav>
+  <article>
+    <h1>Using Sleevetug</h1>
+    <p>Five minutes to set up. After that it mostly stays out of the way.</p>
+
+    <section id="install">
+<h2>Install</h2>
+<ol><li>Download Sleevetug.zip, unzip it and move Sleevetug to Applications.</li><li>Open it. This alpha isn’t notarised by Apple, so macOS stops it the first time. Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>The welcome window runs one real command so you can watch it work. Press <b>Install tug command</b> there to use Sleevetug from your own terminal.</li></ol>
+<p>It needs macOS 14 or later. If you had this app under its first name, BuildBeacon, your old runs are copied across the first time you open Sleevetug. The old folder is left as it was.</p>
+    </section>
+
+    <section id="record">
+<h2>Record a command</h2>
+<p>Put <code>tug</code> in front of anything. Colours, prompts, Ctrl-C and the exit code all behave as before.</p>
+<button class="run" type="button"><code>tug npm test</code><span aria-live="polite">Copy</span></button><button class="run" type="button"><code>tug run --label "API tests" --project atlas -- npm test</code><span aria-live="polite">Copy</span></button>
+<p>It records whether or not the app is open. In the app, press <kbd>⌘</kbd> <kbd>N</kbd> to start a command, or save the ones you repeat.</p>
+<dl><div><dt><code>tug list</code></dt><dd>Recent runs. Add <code>--all</code> or <code>--json</code>.</dd></div><div><dt><code>tug show ID --log</code></dt><dd>One run with its history and output.</dd></div><div><dt><code>tug why</code></dt><dd>The last failure here: its errors, what changed since it last passed, and whether it’s flaky.</dd></div><div><dt><code>tug away</code></dt><dd>What happened while you were gone. Add <code>--since 2h</code> to choose how far back.</dd></div><div><dt><code>tug next</code></dt><dd>Takes you to the run that needs you most.</dd></div><div><dt><code>tug stop ID</code></dt><dd>Stops a command Sleevetug started, and everything it launched.</dd></div></dl>
+    </section>
+
+    <section id="notch">
+<h2>Read the notch</h2>
+<p>When nothing is running, it’s just your notch. When something is, a thread appears along its bottom edge and wriggles when there’s new output. The notch grows downward when a run has something to say, then goes back.</p>
+<figure><img src="/img/app/notch.webp" width="1440" height="900" loading="lazy" alt="The notch three times. First a thread and two small marks along its bottom edge. Then a card: ledger needs you, with Allow once, Deny and Show Terminal Tab. Then the full panel with runs from three projects."><figcaption>The real app, with sample projects.</figcaption></figure>
+<p>Rest the pointer on it for a quick look. Click it for everything. On a display without a notch, Sleevetug uses the menu bar, or draws a notch if you ask it to in Settings.</p>
+<h3>Dynamic Island</h3>
+<p>The pictures and the notes above show the notch as it was in Alpha 2. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows in the island as a Live Activity, cards open from under it, and nothing is added while nothing is going on. In a full-screen app macOS hides the island’s contents with the menu bar; cards still open.</p>
+<dl><div class="s-running"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>Running</dt><dd>The process is alive, or the agent said it’s working. Silence doesn’t change this.</dd></div><div class="s-needsInput"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4 19.6 18.6H4.4Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Needs you</dt><dd>An agent or tool asked for approval or an answer. Never guessed from a quiet terminal.</dd></div><div class="s-yourTurn"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Your turn</dt><dd>The agent finished its turn. That doesn’t mean the work is right, so it doesn’t say “succeeded”.</dd></div><div class="s-failed"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" fill="none"/></svg>Failed</dt><dd>The command’s own exit code said so.</dd></div><div class="s-succeeded"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.8l4.6 4.6L19.2 7" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Succeeded</dt><dd>Exit code 0.</dd></div></dl>
+<p>In the panel, use the arrow keys and Return to open a run, <kbd>⌘</kbd> <kbd>↩</kbd> to go back to its terminal, <kbd>⌘</kbd> <kbd>F</kbd> to search its log and Escape to step back.</p>
+    </section>
+
+    <section id="memory">
+<h2>What changed</h2>
+<p>In a Git folder, each run is kept with its commit and a fingerprint of your uncommitted edits. When a command that used to pass fails, its record lists the commits and files that changed in between.</p>
+<ul><li><b>Usual time</b> appears after three passes. It’s the middle of the last ten, and it’s never shown as a percentage.</li><li><b>Flaky</b> means exactly the same code has both passed and failed.</li><li>If it can’t compare, for example because the last pass is too old, it says why.</li></ul>
+<button class="run" type="button"><code>tug why</code><span aria-live="polite">Copy</span></button>
+    </section>
+
+    <section id="away">
+<h2>While you were away</h2>
+<p>Lock the screen or leave the Mac alone for five minutes and you count as away. When you’re back, one card lists what finished, what failed and who’s waiting. Change the time in Settings, History.</p>
+    </section>
+
+    <section id="agents">
+<h2>Claude Code and Codex</h2>
+<p>Connect either in Settings, Agents, or from a terminal:</p>
+<button class="run" type="button"><code>tug hooks install claude</code><span aria-live="polite">Copy</span></button><button class="run" type="button"><code>tug hooks install codex</code><span aria-live="polite">Copy</span></button>
+<p>This adds entries to the agent’s own documented hooks, leaves your other settings alone and keeps a backup. Uninstalling removes exactly those entries. Codex also asks you to trust new hooks: open it, type <code>/hooks</code> and approve them.</p>
+<h3>Answer from the notch</h3>
+<p>Turn on <b>Answer approvals from Sleevetug</b> in Settings, Agents, and Allow once and Deny appear in the notch, in the panel and on your keys. You always see the whole request. If it’s too long to show, or part of it had to be hidden, you answer in the terminal instead. There’s no “always allow”.</p>
+<p>Claude Code’s own prompt stays usable while Sleevetug waits. Codex hides its prompt meanwhile, so Sleevetug only waits 15 seconds there before handing it back.</p>
+    </section>
+
+    <section id="signal">
+<h2>Anything else</h2>
+<p>A script, a backup, a render or another app can report in with one line. The record always says who made the claim.</p>
+<button class="run" type="button"><code>tug signal working --tool "Backup" "Copying photos"</code><span aria-live="polite">Copy</span></button><button class="run" type="button"><code>tug signal needs --tool "Render" "Which output folder?"</code><span aria-live="polite">Copy</span></button><button class="run" type="button"><code>tug signal done --tool "Backup" "Finished"</code><span aria-live="polite">Copy</span></button>
+<p>The words are <code>working</code>, <code>needs</code>, <code>turn</code>, <code>done</code>, <code>fail</code> and <code>end</code>. Add <code>--session ID</code> if one tool has several jobs going.</p>
+    </section>
+
+    <section id="deck">
+<h2>Keys: Stream Deck, phone, tablet</h2>
+<p>Turn the deck on in Settings, Deck. Every run gets a key that shows its state.</p>
+<figure><img src="/img/app/deck.webp" width="1440" height="900" loading="lazy" alt="The deck page on a phone and a tablet: keys for each run, and Allow and Deny keys for a waiting agent."><figcaption>The deck page at phone and tablet size, with sample runs.</figcaption></figure>
+<h3>Stream Deck</h3><p>Download the plugin from the <a href="https://github.com/trishsai/sleevetug/releases">release page</a> and open it. There are keys for the next thing that needs you, single runs, saved commands, Allow once, Deny and Catch me up. It finds the app by itself and only talks to this Mac.</p>
+<h3>A phone, a tablet or a Steam Deck</h3><p>Switch on <b>Phones and tablets on this network</b> and scan the code. Anything with a browser works. Hold Allow or Deny to answer; a tap does nothing. It’s plain HTTP on your own network with a private code, so leave it off on networks you don’t trust.</p>
+<h3>Macro pads and foot pedals</h3><p>Set a shortcut in Settings, Shortcuts for the next run, the panel or the catch-up card. F13 to F20 work on their own, so a pad can send one without clashing with anything.</p>
+<p>A key can only start commands you’ve marked <b>On deck</b>. Stopping takes a second press.</p>
+    </section>
+
+    <section id="back">
+<h2>Getting back to work</h2>
+<p>For Terminal and iTerm2, Sleevetug brings forward the exact tab. macOS asks for permission the first time. For other terminals and editors it opens the app or the project. If the terminal is gone, it opens a new one in the same folder, and for agents it offers the command that resumes the session.</p>
+<p>Links work too: <code>sleevetug://next</code>, <code>sleevetug://panel</code> and <code>sleevetug://catchup</code>. No link can start, stop or approve anything.</p>
+    </section>
+
+    <section id="privacy">
+<h2>Files and privacy</h2>
+<p>There’s no account and no server. Runs are plain files in <code>~/Library/Application Support/Sleevetug</code>, readable only by your user account. By default Sleevetug keeps 14 days, 500 runs and 5 MB of log per run.</p>
+<p><b>Logs hold whatever your commands print.</b> If a command prints a token, the token is in the log.</p>
+<p>AI explanation is off until you add your own key for Anthropic or an OpenAI-compatible server. You read the exact text before it’s sent, with likely secrets replaced, and the answer is labelled as an interpretation beside the original lines.</p>
+<dl><div><dt>Notifications</dt><dd>Optional. Asked for when you turn them on.</dd></div><div><dt>Terminal control</dt><dd>Asked the first time you choose Show Terminal tab.</dd></div><div><dt>Never asked for</dt><dd>Accessibility, Screen Recording, Full Disk Access.</dd></div></dl>
+    </section>
+
+    <section id="tested">
+<h2>What’s been tested</h2>
+<p>This is an alpha, tried on one Mac with macOS 15 in December 2026 and, for the Dynamic Island, one MacBook Pro with macOS 27.3 in January 2027.</p>
+<h3>Used for real</h3><ul><li>Recording passes, failures and cancellations, several at once.</li><li>Every state of the notch, what changed since a pass, and the catch-up card.</li><li>Claude Code and Codex asking for approval, answered in the terminal and from the deck. The agents were real; a stand-in played the model.</li><li>The deck page in a desktop browser at phone and tablet sizes.</li></ul>
+<h3>Tested in simulation only</h3><ul><li>The Stream Deck plugin passes Elgato’s own checks and runs against a simulated Stream Deck. It hasn’t been on real hardware yet.</li><li>AI explanations. No real provider was called.</li></ul>
+<h3>Built, not tried yet</h3><ul><li>A real iPad, phone or Steam Deck.</li><li>Going back to iTerm2 and editors.</li><li>T3 Code, Grok and Muse. They can use <code>tug</code> or <code>tug signal</code>, but there’s no special support for them.</li><li>macOS 14, Intel Macs, opening at login.</li></ul>
+<h3>Not there yet</h3><ul><li>Apple notarisation and automatic updates.</li><li>Picking the right tmux pane.</li></ul>
+<p>If something’s off, <a href="https://github.com/trishsai/sleevetug/issues">open an issue</a>.</p>
+    </section>
+  </article>
+</main>
+<footer>
+  <p><a href="/">Sleevetug</a> is free, open source and MIT licensed. <a href="https://github.com/trishsai/sleevetug">The source is on GitHub.</a></p>
+</footer>
+</body>
+</html>

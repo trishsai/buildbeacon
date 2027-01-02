@@ -1,5 +1,7 @@
 # Competitors
 
+> Written before the first release, when Sleevetug was called BuildBeacon. The name was dropped because [another free Mac app](https://github.com/LeiZiKang/BuildBeacon) already used it.
+
 Checked: **2026-12-25** (applies to every entry). Sources are vendor sites, READMEs, store pages and docs, read through a page-fetch tool that summarises long pages. Nothing was installed or tested. Re-open the source before quoting any entry publicly. "Not verified" means the pages read did not establish it; it does not mean the feature is absent.
 
 ## Read this first

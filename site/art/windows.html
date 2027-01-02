@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:S;src:url(../public/fonts/sans.woff2);font-weight:400 700;font-stretch:75% 151%}@font-face{font-family:M;src:url(../public/fonts/mono.woff2)}
+*{box-sizing:border-box;margin:0}body{font:400 15px/1.45 S;color:#1a1140;background:transparent;padding:40px;display:grid;gap:60px;width:1100px;-webkit-font-smoothing:antialiased}
+.win{border-radius:16px;overflow:hidden;background:#fffdfe;position:relative}.bar{height:44px;display:flex;align-items:center;padding:0 16px;gap:8px;background:#fbf1f6;border-bottom:1px solid #f1dfe9;font-weight:600;font-size:14px;color:#5c4d80}.bar i{width:12px;height:12px;border-radius:9px;background:#e6cfdc}.bar b{margin-left:10px;font-weight:600}
+.term{font:400 16.5px/1.62 M;padding:18px 22px;white-space:pre;color:#3a2f5e}.p{color:#a04fc0}.d{color:#8b7fa8}.ok{color:#5b3fd0}.bad{color:#d61f4b;font-weight:600}
+#atlas{width:760px;height:470px}#field{width:640px;height:380px}#ledger{width:940px;height:600px;display:grid;grid-template-rows:44px 1fr}
+.app{display:grid;grid-template-columns:230px 1fr}.side{background:#fbf1f6;border-right:1px solid #f1dfe9;padding:14px 12px;display:grid;gap:4px;align-content:start;font-size:14.5px}.side div{padding:9px 12px;border-radius:9px;color:#5c4d80}.side .on{background:#fff;color:#1a1140;font-weight:600;box-shadow:0 1px 3px #4a2a7a1f}.side small{display:block;font-size:12.5px;color:#8b7fa8;font-weight:400}
+.chat{padding:24px 30px;display:grid;gap:16px;align-content:start;font-size:16px}.me{justify-self:end;background:#ece6ff;border-radius:16px 16px 5px 16px;padding:11px 16px;max-width:420px}.ask{border-radius:14px;background:#fff6ec;padding:16px 18px;display:grid;gap:12px;box-shadow:inset 0 0 0 1.5px #ffcf9d}.ask code{font:400 15px M;background:#fff;border-radius:8px;padding:9px 12px}.ask p{font-weight:600}.row{display:flex;gap:8px}.row span{padding:7px 14px;border-radius:9px;background:#fff;font-weight:600;font-size:14px}.row span:first-child{background:#1a1140;color:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:20px}.tile{width:128px;height:128px;border-radius:30px;display:grid;place-items:center;overflow:hidden}.tile img{width:100%;height:100%;object-fit:cover}.tile.in img{width:62%;height:62%;object-fit:contain}.tile em{font:700 54px/1 S;font-stretch:120%;letter-spacing:-.04em}
+.tag{width:560px;height:180px;border-radius:24px;background:#fffdfe;padding:26px 30px 0 78px;position:relative;font-size:29px;line-height:1.25;font-weight:600;letter-spacing:-.01em}.tag::before{content:"";position:absolute;left:28px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:20px;background:#e3d3f4}.tag code{font:400 24px M;color:#8b7fa8;display:block;margin-bottom:10px}
+.lbl{font-weight:700;font-size:120px;letter-spacing:-.05em;line-height:1;width:max-content;padding:10px}
+#mbl,#mbr{height:44px;display:flex;align-items:center;gap:22px;font-size:17px;font-weight:500;color:#1a1140;width:max-content;padding:0 6px}#mbl b{font-weight:700}
+</style>
+<div class=win id=atlas><div class=bar><i></i><i></i><i></i><b>atlas-api</b></div><div class=term><span class=p>❯</span> tug npm test
+
+<span class=d>&gt; node --test</span>
+
+<span class=ok>✓</span> multiplies price by quantity
+<span class=ok>✓</span> adds every line
+<span class=bad>✗ rounds tax to the nearest cent</span>
+  <span class=bad>2163 !== 2164</span>
+  <span class=d>at test/invoice.test.js:16</span>
+
+<span class=d>pass 2  fail 1</span></div></div>
+<div class=win id=field><div class=bar><i></i><i></i><i></i><b>field-data</b></div><div class=term><span class=p>❯</span> tug python3 ingest.py
+
+batch 33  kept 4851, dropped 149
+batch 34  kept 4847, dropped 153
+batch 35  kept 4860, dropped 140
+batch 36  kept 4838, dropped 162</div></div>
+<div class=win id=ledger><div class=bar><i></i><i></i><i></i><b>T3 Code</b></div><div class=app><div class=side><div class=on>Close December<small>Claude Code, ledger</small></div><div>Rename the package<small>Codex, storefront</small></div><div>Fix the flaky test<small>Claude Code, atlas-api</small></div></div><div class=chat><div class=me>Add the December total to the ledger.</div><div>The row is ready. It changes one file, so I need your OK first.</div><div class=ask><p>Edit totals.csv?</p><code>+ 2026-12,498300</code><div class=row><span>Allow</span><span>Deny</span></div></div></div></div></div>
+<div class=tiles>
+<div class=tile id=i-yare><img src=icons/yare.svg></div>
+<div class="tile in" id=i-swaypad style="background:#1d0d33"><img src=icons/swaypad.svg></div>
+<div class=tile id=i-clearstage style="border-radius:0"><img src=icons/clearstage.png></div>
+<div class=tile id=i-metricroot><img src=icons/metricroot.svg></div>
+<div class=tile id=i-curlew><img src=icons/curlew.svg></div>
+<div class="tile in" id=i-kineframe style="background:#ece6ff"><img src=icons/kineframe.svg></div>
+<div class=tile id=i-lamphouse><img src=icons/lamphouse.svg></div>
+<div class=tile id=i-t3 style="background:#17112b;color:#fff"><em>T3</em></div>
+<div class="tile in" id=i-claude style="background:#fff3ec"><img src=icons/claude.svg></div>
+<div class=tile id=i-codex style="background:linear-gradient(#e9e6ff,#c8c4ff);color:#2b2170"><em style="font-family:M;font-size:46px">❯_</em></div>
+<div class=tile id=i-grok style="background:#2d2a33;color:#fff"><em>G</em></div>
+<div class=tile id=i-muse style="background:linear-gradient(#cfe6ff,#8fbaff);color:#0e2f77"><em>M</em></div>
+</div>
+<div class=tag id=c1><code>c93c858</code>Round tax per line,<br>not per invoice</div>
+<div class=tag id=c2><code>c22a4fa</code>Move prices to cents</div>
+<div class=tag id=c3><code>5bf6d13</code>Bump node to 24</div>
+<div class=lbl id=l-pass style="color:#5b3fd0">worked here</div><div class=lbl id=l-fail style="color:#e8315c">broke here</div>
+<div id=mbl><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span></div><div id=mbr><span>100%</span><span>Sat 26 Dec</span><span>16:20</span></div>

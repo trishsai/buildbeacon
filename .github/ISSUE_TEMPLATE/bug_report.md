@@ -12,9 +12,9 @@ labels: bug
 1.
 
 **Details**
-- BuildBeacon version (`beacon --version`):
+- Sleevetug version (`tug --version`):
 - macOS version and chip:
 - Terminal or app the run was started from:
 - Claude Code or Codex version, if an agent was involved:
 
-Please do not paste logs that contain secrets. The record's `run.json` is in `~/Library/Application Support/BuildBeacon/runs/<id>/`.
+Please do not paste logs that contain secrets. The record's `run.json` is in `~/Library/Application Support/Sleevetug/runs/<id>/`.

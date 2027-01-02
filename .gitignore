@@ -18,10 +18,14 @@ dist/
 demo/**/hourly.csv
 demo/**/node_modules/
 
-# Local environment files. BuildBeacon reads none, but keep them out regardless.
+# Local environment files. Sleevetug reads none, but keep them out regardless.
 .env
 .env.*
 !.env.example
 
 # Local copies of release files; downloads come from GitHub Releases
 site/downloads/
+
+# The website is built, and its packages installed, locally
+site/dist/
+node_modules/

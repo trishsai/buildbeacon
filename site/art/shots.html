@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Lays real captures of the app out for the docs and the README. Each figure becomes one picture; pass the folder with the captures as ?from= -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Sleeve; src: url(../public/fonts/sans.woff2); font-weight: 100 1000 }
+* { box-sizing: border-box; margin: 0 }
+body { font: 500 22px/1.3 Sleeve, sans-serif; color: #1a1140; -webkit-font-smoothing: antialiased }
+figure { position: relative; width: 1440px; height: 900px; overflow: hidden }
+#notch { background: radial-gradient(120% 90% at 50% 118%, #7846d2 0, #cd6fc7 28%, #f6a2c2 48%, #fbdfeb 72%, #fdf1f6 100%) }
+#notch img { position: absolute; top: 0 }
+#notch p { position: absolute; text-align: center }
+.sheet { position: absolute; border-radius: 22px; box-shadow: 0 30px 60px -26px #3a1c7a99, 0 2px 6px #3a1c7a1f }
+#app { background: radial-gradient(130% 90% at 18% 122%, #382da8 0, #7846d2 22%, #cd6fc7 42%, #f6a2c2 58%, #fbdfeb 80%, #fdf1f6 100%) }
+#deck { background: radial-gradient(110% 90% at 82% 120%, #382da8 0, #7846d2 22%, #cd6fc7 42%, #f6a2c2 58%, #fbdfeb 80%, #fdf1f6 100%) }
+.device { position: absolute; background: #0d0a18; box-shadow: 0 40px 80px -30px #2a0f5ecc, inset 0 0 0 1.5px #4a4066 }
+.device img { display: block; width: 100%; height: 100% }
+</style>
+<figure id="notch">
+  <img data-src="n-lip.png" style="left:70px; width:207px"><p style="left:36px; width:275px; top:76px">A run is going</p>
+  <img data-src="n-card.png" style="left:330px; width:464px"><p style="left:330px; width:464px; top:214px">One needs you</p>
+  <img data-src="n-full.png" style="left:846px; width:540px"><p style="left:846px; width:540px; top:640px">You opened it</p>
+</figure>
+<figure id="deck">
+  <div class="device" style="left:78px; top:92px; width:1010px; height:724px; border-radius:42px; padding:22px"><img data-src="rd-tab.png" style="border-radius:22px"></div>
+  <div class="device" style="left:1010px; top:182px; width:344px; height:664px; border-radius:54px; padding:12px"><img data-src="rd-phone.png" style="border-radius:42px; object-fit:cover; object-position:top"></div>
+</figure>
+<figure id="app">
+  <img class="sheet" data-src="r-panel.png" style="left:52px; top:96px; width:420px">
+  <img class="sheet" data-src="f-det.png" style="left:510px; top:130px; width:440px">
+  <img class="sheet" data-src="r-catch.png" style="left:988px; top:96px; width:400px">
+</figure>
+<script>const from = new URLSearchParams(location.search).get('from'); document.querySelectorAll('[data-src]').forEach(i => { i.src = 'file://' + from + '/' + i.dataset.src })</script>

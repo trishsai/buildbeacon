@@ -19,7 +19,7 @@ You need macOS 14 or later and Xcode (or its command line tools) with Swift 6. N
 ```sh
 git clone https://github.com/trishsai/sleevetug.git
 cd sleevetug
-swift test --package-path app        # 70 tests
+swift test --package-path app        # 81 tests
 app/scripts/build-app.sh             # universal, ad-hoc signed app and dist/Sleevetug.zip
 app/scripts/demo-runs.sh             # three real runs: pass, fail, keep going
 ```

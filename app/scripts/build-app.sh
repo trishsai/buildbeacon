@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="${SLEEVETUG_BUILD_DIR:-$HOME/Library/Caches/SleevetugBuild}"
 DIST="$ROOT/../dist"
 VERSION="$(sed -n 's/.*static let string = "\(.*\)".*/\1/p' "$ROOT/Sources/TugCore/Models.swift")"
-BUILD=3
+BUILD=4
 
 args=(--package-path "$ROOT" --scratch-path "$CACHE/release" -c release)
 if swift build "${args[@]}" --arch arm64 --arch x86_64; then

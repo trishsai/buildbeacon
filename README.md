@@ -22,7 +22,7 @@ It was called BuildBeacon for one release. [That version is still here](https://
 
 <img src="docs/screenshots/notch.webp" alt="The notch three times: a thread along its bottom edge while a run is going, a card with Allow once and Deny when an agent asks, and the full panel." width="100%">
 
-- **Uses the island or the notch.** At rest it adds nothing. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows there as a Live Activity. On a notched Mac it shows just under the notch. A card opens when a run has something to say. No notch or island? It sits in the menu bar. *The Alpha 2 download predates this and still has the earlier notch design (the one in the pictures); [build from source](#build-it) for the island.*
+- **Uses the island or the notch.** At rest it adds nothing. On a Mac with a Dynamic Island and macOS 27.3 or later, what’s running shows there as a Live Activity. On a notched Mac it shows just under the notch. A card opens when a run has something to say. No notch or island? It sits in the menu bar. *The pictures here show the earlier design, from Alpha 2.*
 - **Remembers what worked.** When a test breaks you get the commits and files that changed since it last passed, whether it’s flaky (the same code has done both), and how long it usually takes.
 - **Catches you up.** Come back to your desk and one card says what finished, what broke and who’s waiting.
 - **Lets you answer.** Allow once or deny an agent’s request from the top of the screen, with the whole request in front of you. Off until you turn it on.
@@ -93,7 +93,13 @@ Alpha 2, on one Apple silicon MacBook with macOS 15, 26 December 2026.
 | **Automated** | 70 tests on the engine, hooks, deck server and history. The Stream Deck plugin passes Elgato’s validator and a test against a simulated Stream Deck |
 | **Not tried yet** | A real Stream Deck, phone, tablet or Steam Deck. Notification banners, shortcuts firing, open at login, iTerm2 and editors, Intel Macs, macOS 14 |
 
-Since Alpha 2, checked on a MacBook Pro with a Dynamic Island on macOS 27.3.1 (2 January 2027): the Live Activity starts, its expanded view draws in the island and it ends when the app quits; the approval card and the panel with sample runs. Not checked there: the compact island view by eye, clicking or hovering the island. The new layout has not been tried on a notched Mac or an older macOS.
+Alpha 3 was checked on one MacBook Pro with a Dynamic Island, macOS 27.3.1, on 2 January 2027, with sample runs and clicks sent by a test program:
+
+- The island’s compact view (waiting, and running with its clock) and expanded view, and a click on it opening the run.
+- The card for a failure and for an approval. Allow once and Deny reached a stand-in agent that sends Claude Code’s hook messages.
+- The panel, a run’s record, and the “…” menus on each.
+
+Not checked for Alpha 3: a notched Mac, macOS older than 27.3, Intel, real Claude Code or Codex, the settings and welcome windows, and everything in the last row above.
 
 At rest it uses about 15 MB of memory and next to no processor time.
 

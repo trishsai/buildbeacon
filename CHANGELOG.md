@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0-alpha.3] - 2027-01-02
+
 ### Added
 
 - Dynamic Island support: on macOS 27.3 or later, what is running shows as a system Live Activity.
@@ -12,11 +14,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - The card, the panel and the compact view are redrawn with one main action each; the rest is behind “…”. Allow once is disabled for a moment after a request appears.
 - The compact view under a notch shows one sign and a few words.
+- Buttons that take you back to a run are written like the rest: “Show Terminal tab”, “Open folder in Terminal”, “Resume session”.
 
 ### Fixed
 
 - On a Mac with a Dynamic Island, the app no longer draws a black tab over the island.
 - The build and demo scripts are executable, so the commands in the README run as written.
+- A “…” menu no longer repeats the button beside it.
+- `demo-runs.sh` no longer waits for its background job when its output is piped.
+
+### Known limits
+
+- Not notarised, so macOS blocks the first launch.
+- In a full-screen app, macOS hides the Dynamic Island’s Live Activity along with the menu bar. Cards still open.
+- When something else also has a place in the island, macOS shows only Sleevetug’s sign there, without the words or the clock.
+- The new layout has not been tried on a notched Mac or on macOS older than 27.3.
 
 ## [0.2.0-alpha.2] - 2026-12-26
 
@@ -67,5 +79,6 @@ First usable build, published as the **Alpha 1** release, under the name BuildBe
 - Tested on one Apple silicon Mac running macOS 15. Intel and macOS 14 are built for but untried.
 - Not yet tried: notification banners, launch at login, the Keychain entry, returning to iTerm2 or editors, and Codex's hook trust screen.
 
+[0.2.0-alpha.3]: https://github.com/trishsai/sleevetug/releases/tag/v0.2.0-alpha.3
 [0.2.0-alpha.2]: https://github.com/trishsai/sleevetug/releases/tag/v0.2.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/trishsai/sleevetug/releases/tag/v0.1.0-alpha.1

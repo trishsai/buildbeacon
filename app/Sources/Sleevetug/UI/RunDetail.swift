@@ -40,7 +40,7 @@ struct RunDetailView: View {
                 Text(Fmt.path(run.directory)).font(.small).foregroundStyle(Tone.soft).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
                 if let onExpand { Button(action: onExpand) { Image(systemName: "macwindow") }.buttonStyle(IconButtonStyle()).help("Open in window").accessibilityLabel("Open in window") }
-                Menu { RunMenu(state: state, run: run) } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().frame(width: 28, height: 28).accessibilityLabel("More actions")
+                Menu { RunMenu(state: state, run: run, offersReturn: false) } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().frame(width: 28, height: 28).accessibilityLabel("More actions")
             }
             Text(run.kind == .agent ? run.title : run.commandLine)
                 .font(.system(size: compact ? 15 : 18, weight: .semibold, design: run.kind == .agent ? .default : .monospaced)).lineLimit(compact ? 3 : 4)

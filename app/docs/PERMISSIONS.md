@@ -3,7 +3,7 @@
 | Permission | When | Status |
 |---|---|---|
 | Notifications | success, failure, needs you, your turn | implemented; delivery not verified live |
-| Automation (Terminal / iTerm2) | first "Show Terminal Tab" | Terminal tested live under the earlier name; the macOS prompt was not seen |
+| Automation (Terminal / iTerm2) | first "Show Terminal tab" | Terminal tested live under the earlier name; the macOS prompt was not seen |
 | Local Network | only if the deck is opened to other devices | macOS may ask; not seen in testing |
 | Login item | "Launch at login" | implemented; not verified live |
 | Keychain | your AI API key | implemented; not verified live |

@@ -103,7 +103,7 @@ struct WelcomeView: View {
                     case .unavailable: Text("Not available in this build").font(.small).foregroundStyle(Tone.soft)
                     }
                 }
-                ask("Terminal control", "macOS asks the first time you choose Show Terminal Tab. It is only used to bring that tab forward.") { EmptyView() }
+                ask("Terminal control", "macOS asks the first time you choose Show Terminal tab. It is only used to bring that tab forward.") { EmptyView() }
                 ask("Nothing else", "No account, screen recording or accessibility access. Records stay in your Library folder. Sleevetug goes online only if you add an AI provider and press Explain.") { EmptyView() }
                 Spacer(minLength: 0)
                 Button("Done", action: finish).buttonStyle(ActionButtonStyle(prominent: runID != nil))

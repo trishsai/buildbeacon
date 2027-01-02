@@ -104,7 +104,7 @@ printf 'python3 ingest.py "${BATCHES:-%s}"\n' "$batches" >"$WORK/field-data/inge
 commit field-data "Hourly means"
 for _ in 1 2 3; do (cd "$WORK/field-data" && BATCHES=$batches "$TUG" run --headless --label ingest -- sh ingest.sh >/dev/null 2>&1) & done
 wait
-(cd "$WORK/field-data" && BATCHES=600 nohup "$TUG" run --headless --label ingest -- sh ingest.sh >/dev/null 2>&1 &)
+(cd "$WORK/field-data" || exit; BATCHES=600 nohup "$TUG" run --headless --label ingest -- sh ingest.sh >/dev/null 2>&1 &)
 
 echo "ledger: an agent waiting for approval (real hook payloads)"
 commit ledger "Totals to November"

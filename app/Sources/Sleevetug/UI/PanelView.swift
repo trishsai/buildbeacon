@@ -199,7 +199,7 @@ struct RunRow: View {
                     HStack(spacing: 8) {
                         Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }.buttonStyle(ActionButtonStyle())
                         Spacer(minLength: 0)
-                        MoreMenu { RunMenu(state: state, run: run) }
+                        MoreMenu { RunMenu(state: state, run: run, offersReturn: false) }
                     }.padding(.top, 4)
                 }
             }
@@ -232,8 +232,10 @@ struct RunRow: View {
 struct RunMenu: View {
     var state: AppState
     var run: RunRecord
+    /// False where the way back already has its own button beside the menu, so it is not listed twice.
+    var offersReturn = true
     var body: some View {
-        Button(state.returnTitle(for: run)) { state.returnToWork(run.id) }
+        if offersReturn { Button(state.returnTitle(for: run)) { state.returnToWork(run.id) } }
         if state.canRerun(run) { Button("Run again") { state.rerun(run.id) } }
         Button("Copy command") { copy(run.commandLine) }
         if let r = state.resumeCommand(for: run) { Button("Copy resume command") { copy(r) } }
